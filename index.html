@@ -370,6 +370,17 @@ const record={plan:sub.plan,expiry,dailyLimit:planLimits[sub.plan]};
 const cu=parseCurrentUser();
 [cu.raw,cu.name,cu.email,user.uid].forEach(k=>{if(k)all[k]=record;});
 localStorage.setItem("gemalot_all_subscriptions",JSON.stringify(all));
+// يختفي القفل أمام النموذج المشترك فيه ويولي قابل للاختيار والتبديل
+const planNames={pro_plus:"Gemalot Pro Plus",pro_gold:"Gemalot Pro Gold",pro_extra:"Gemalot Pro Extra"};
+document.querySelectorAll('.model-opt[data-model="locked"]').forEach(opt=>{
+if(!opt.textContent.includes(planNames[sub.plan]))return;
+opt.setAttribute("data-model",sub.plan);
+opt.style.opacity="1";opt.style.display="flex";opt.style.alignItems="center";opt.style.justifyContent="space-between";
+opt.innerHTML=opt.innerHTML.replace(" 🔒","");
+const check=document.createElement("div");check.className="model-check";
+check.style.cssText="width:28px;height:28px;border-radius:50%;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;flex-shrink:0;border:2px solid #e5e7eb";
+check.textContent="✓";opt.prepend(check);
+});
 if(typeof updateLimitUI==="function")updateLimitUI();
 }catch(e){console.error(e);}
 });
@@ -377,12 +388,11 @@ if(typeof updateLimitUI==="function")updateLimitUI();
 })();
 
 function getDailyLimit(){
+  const currentModel = localStorage.getItem('gemalot_current_model') || 'normal';
+  if(planLimits[currentModel]) return planLimits[currentModel];
   const sub=getSubscription();
   if(sub&&sub.dailyLimit)return parseInt(sub.dailyLimit);
   if(sub&&sub.plan&&planLimits[sub.plan])return planLimits[sub.plan];
-  // Use currently selected model
-  const currentModel = localStorage.getItem('gemalot_current_model') || 'normal';
-  if(planLimits[currentModel]) return planLimits[currentModel];
   return planLimits.normal;
 }
 function isSubscribed(){const sub=getSubscription();if(sub&&sub.expiry){if(Date.now()<parseInt(sub.expiry))return true;}return localStorage.getItem("gemalot_subscription_active")==="true";}
@@ -409,9 +419,12 @@ function applyModelUI(model){
   if(btn){
     if(model === 'pro') btn.textContent = 'Gemalot Pro ▼';
     else if(model === 'alislamiah') btn.textContent = 'Alislamiah AI ▼';
+    else if(model === 'pro_plus') btn.textContent = 'Gemalot Pro Plus ▼';
+    else if(model === 'pro_gold') btn.textContent = 'Gemalot Pro Gold ▼';
+    else if(model === 'pro_extra') btn.textContent = 'Gemalot Pro Extra ▼';
     else btn.textContent = 'Gemalot Normal ▼';
   }
-  document.querySelectorAll('.model-opt[data-model="normal"], .model-opt[data-model="pro"], .model-opt[data-model="alislamiah"]').forEach(function(opt){
+  document.querySelectorAll('.model-opt[data-model="normal"], .model-opt[data-model="pro"], .model-opt[data-model="alislamiah"], .model-opt[data-model="pro_plus"], .model-opt[data-model="pro_gold"], .model-opt[data-model="pro_extra"]').forEach(function(opt){
     var isSelected = (opt.getAttribute('data-model') === model);
     opt.classList.toggle('active', isSelected);
     opt.style.background = isSelected ? '#fef9c3' : '';
@@ -445,7 +458,7 @@ function applyModelUI(model){
 }
 
 function selectModelFromDropdown(model){
-  if(model !== 'normal' && model !== 'pro' && model !== 'alislamiah') return;
+  if(model !== 'normal' && model !== 'pro' && model !== 'alislamiah' && !(getSubscription() && getSubscription().plan === model)) return;
   applyModelUI(model);
   var dd = document.getElementById('modelDropdown');
   if(dd) dd.style.display = 'none';
@@ -471,7 +484,7 @@ document.addEventListener('click', function(e){
     e.stopPropagation();
     e.preventDefault();
     var model = opt.getAttribute('data-model');
-    if(model === 'normal' || model === 'pro' || model === 'alislamiah'){
+    if(model === 'normal' || model === 'pro' || model === 'alislamiah' || model === 'pro_plus' || model === 'pro_gold' || model === 'pro_extra'){
       selectModelFromDropdown(model);
     } else if(model === 'locked'){
       // go to subscription
@@ -1055,7 +1068,7 @@ applyLanguage(currentLang);renderChatList();updateLimitUI();renderSuggestions();
 (function restoreModel(){
   var saved = 'normal';
   try { saved = localStorage.getItem('gemalot_current_model') || 'normal'; } catch(e){}
-  if(saved !== 'normal' && saved !== 'pro' && saved !== 'alislamiah') saved = 'normal';
+  if(saved !== 'normal' && saved !== 'pro' && saved !== 'alislamiah' && !(getSubscription() && getSubscription().plan === saved)) saved = 'normal';
   setTimeout(function(){ applyModelUI(saved); }, 100);
 })();
 let currentImage=null;const editModal=document.getElementById("editModal");const editCanvas=document.getElementById("editCanvas");const ctx=editCanvas?editCanvas.getContext("2d"):null;
