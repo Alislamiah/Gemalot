@@ -1,130 +1,54 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0f19">
-<title>Alislamiah One Sub - Gemalot</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b0f19;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-.header{height:60px;background:linear-gradient(90deg,#facc15,#f97316,#22c55e,#3b82f6);display:flex;align-items:center;gap:12px;padding:0 14px;position:fixed;top:0;left:0;width:100%;z-index:1000;font-weight:bold;font-size:17px;color:#111}
-.header button{width:38px;height:38px;background:rgba(0,0,0,.2);border:none;border-radius:10px;color:#fff;cursor:pointer;font-size:20px}
-.container{max-width:700px;margin:80px auto 20px;padding:16px}
-.brand{text-align:center;padding:18px 10px 25px;font-size:25px;font-weight:800;background:linear-gradient(90deg,#facc15,#f97316,#22c55e,#3b82f6);background-clip:text;-webkit-background-clip:text;color:transparent}
-.brand span{display:block;font-size:12px;color:#9ca3af;margin-top:7px}
-.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:16px}
-.card h2{color:#facc15;font-size:16px;margin-bottom:14px}
-.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#facc15,#f97316);color:#111;font-weight:bold;cursor:pointer;margin-top:12px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.secondary{background:#1f2937;color:#fff;border:1px solid #374151}
-.small{font-size:12px;color:#9ca3af;margin-top:8px;line-height:1.7}
-.status{padding:12px;border-radius:10px;margin-top:10px;text-align:center}
-.status.active{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid #22c55e}
-.status.inactive{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid #ef4444}
-.plan{border:1px solid #1f2937;border-radius:12px;padding:16px;background:#0b0f19;margin-bottom:12px}
-.plan.free{border-color:#22c55e}.plan.paid{border-color:#facc15}
-.plan-title{font-weight:bold;font-size:16px;margin-bottom:8px}
-.price-select{width:100%;padding:13px;margin-top:13px;background:#1f2937;border:1px solid #374151;color:#fff;border-radius:10px;font-size:14px;outline:none}
-.price-select:focus{border-color:#facc15}
-.price-info{margin-top:12px;padding:12px;border-radius:10px;background:#172033;color:#facc15;font-weight:bold;text-align:center}
-.message{margin-top:12px;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;display:none}
-.message.error{display:block;background:#3b171b;color:#ff7777}
-.message.success{display:block;background:#123525;color:#4ade80}
-.message.info{display:block;background:#172b46;color:#93c5fd}
-</style>
-</head>
-<body>
-<div class="header"><button onclick="location.href='index.html'">←</button><div>Alislamiah One Sub</div></div>
-<div class="container">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#0b0f19"><title>Alislamiah One Sub - Gemalot</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0b0f19;color:#fff;font-family:Arial,sans-serif;min-height:100vh}.container{max-width:700px;margin:20px auto;padding:16px}.brand{text-align:center;padding:18px 10px 25px;font-size:25px;font-weight:800;background:linear-gradient(90deg,#facc15,#f97316,#22c55e,#3b82f6);background-clip:text;-webkit-background-clip:text;color:transparent}.brand span{display:block;font-size:12px;color:#9ca3af;margin-top:7px}.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:16px}.card h2{color:#facc15;font-size:16px;margin-bottom:14px}.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#facc15,#f97316);color:#111;font-weight:bold;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.5}.btn.secondary{background:#1f2937;color:#fff;border:1px solid #374151}.small{font-size:12px;color:#9ca3af;margin-top:8px;line-height:1.7}.status{padding:12px;border-radius:10px;margin-top:10px;text-align:center}.status.active{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid #22c55e}.status.inactive{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid #ef4444}.plan{border:1px solid #1f2937;border-radius:12px;padding:16px;background:#0b0f19;margin-bottom:12px}.plan.free{border-color:#22c55e}.plan.paid{border-color:#facc15}.plan-title{font-weight:bold;font-size:16px;margin-bottom:8px}.price-select{width:100%;padding:13px;margin-top:13px;background:#1f2937;border:1px solid #374151;color:#fff;border-radius:10px;font-size:14px}.price-info{margin-top:12px;padding:12px;border-radius:10px;background:#172033;color:#facc15;font-weight:bold;text-align:center}.message{margin-top:12px;padding:12px;border-radius:10px;font-size:13px;display:none}.message.error{display:block;background:#3b171b;color:#ff7777}.message.success{display:block;background:#123525;color:#4ade80}.message.info{display:block;background:#172b46;color:#93c5fd}</style></head><body><div class="container">
 <div class="brand">Alislamiah One Sub<span>One wallet · Multiple subscriptions · One ecosystem</span></div>
 <div class="card"><h2>حالة اشتراكك</h2><div id="statusBox" class="status inactive">جارٍ التحقق...</div><div id="countInfo" class="small"></div></div>
 <div class="card"><h2>الخطط المجانية</h2>
 <div class="plan free"><div class="plan-title">Gemalot Normal</div><div class="small">200 رسالة يومياً · الوضع العادي</div><button class="btn secondary" disabled>الخطة المجانية</button></div>
-<div class="plan free"><div class="plan-title">Gemalot Pro</div><div class="small">15 رسالة يومياً · Gemini</div><button class="btn secondary" disabled>الخطة المجانية</button></div>
-</div>
+<div class="plan free"><div class="plan-title">Gemalot Pro</div><div class="small">15 رسالة يومياً · Gemini</div><button class="btn secondary" disabled>الخطة المجانية</button></div></div>
 <div class="card"><h2>الخطط المدفوعة بالاشتراك</h2>
-<div class="plan paid"><div class="plan-title">💎 Gemalot Pro Plus</div><div class="small">25 رسالة يومياً · مصادر أكثر · Gemini</div>
-<select class="price-select" id="plusDuration"><option value="3">3 أشهر — 60$</option><option value="6">6 أشهر — 120$</option><option value="9">9 أشهر — 180$</option><option value="12">عام كامل — 200$</option></select>
-<div class="price-info" id="plusPrice">60 USD</div><button class="btn" onclick="purchase('pro_plus','plusDuration')">اشتراك الآن</button></div>
-<div class="plan paid" style="border-color:#22c55e"><div class="plan-title">🥇 Gemalot Pro Gold</div><div class="small">35 رسالة يومياً · مصادر أكثر · Gemini</div>
-<select class="price-select" id="goldDuration"><option value="1">شهر واحد — 30$</option><option value="2">شهران — 60$</option><option value="3">3 أشهر — 90$</option><option value="4">4 أشهر — 120$</option><option value="5">5 أشهر — 150$</option><option value="6">6 أشهر — 180$</option><option value="7">7 أشهر — 210$</option><option value="8">8 أشهر — 240$</option><option value="9">9 أشهر — 270$</option><option value="10">10 أشهر — 300$</option><option value="11">11 شهراً — 330$</option><option value="12">عام كامل — 360$</option></select>
-<div class="price-info" id="goldPrice">30 USD</div><button class="btn" style="background:linear-gradient(90deg,#22c55e,#3b82f6)" onclick="purchase('pro_gold','goldDuration')">اشتراك الآن</button></div>
-<div class="plan paid" style="border-color:#f97316"><div class="plan-title">💎 Gemalot Pro Extra</div><div class="small">50 رسالة يومياً · الحزمة الكاملة · Gemini</div>
-<select class="price-select" id="extraDuration"><option value="1">أسبوع واحد — 30$</option><option value="3">3 أسابيع — 60$</option><option value="4">شهر واحد — 90$</option><option value="5">5 أشهر — 240$</option><option value="10">10 أشهر — 480$</option><option value="12">عام كامل — 520$</option></select>
-<div class="price-info" id="extraPrice">30 USD</div><button class="btn" style="background:linear-gradient(90deg,#facc15,#22c55e)" onclick="purchase('pro_extra','extraDuration')">اشتراك الآن</button></div>
-<div id="paymentMessage" class="message"></div>
-</div>
-<div class="card"><h2>Alislamiah Credit 💳</h2><div class="small">يتم الدفع مباشرة من محفظتك في Alislamiah Credit. إذا كانت عملة محفظتك مختلفة عن الدولار، يتم حساب المبلغ المعادل باستخدام سعر الصرف المعتمد من الإدارة.</div>
-<button class="btn secondary" onclick="location.href='https://alislamiah.github.io/Alislamiah-Credit-card/'">فتح Alislamiah Credit</button></div>
+<div class="plan paid" style=""><div class="plan-title">🥈 Gemalot Pro Plus</div><div class="small">25 رسالة يومياً · مصادر أكثر · Gemini</div><select class="price-select" id="plusDuration"><option value="3">3 أشهر — 30$</option><option value="6">6 أشهر — 60$</option><option value="9">9 أشهر — 90$</option><option value="12">عام كامل — 120$</option></select><div class="price-info" id="plusPrice">30 USD</div><button class="btn" onclick="purchase('pro_plus','plusDuration')">اشتراك الآن</button></div>
+<div class="plan paid" style="border-color:#22c55e"><div class="plan-title">🥇 Gemalot Pro Gold</div><div class="small">50 رسالة يومياً · مصادر أكثر · Gemini</div><select class="price-select" id="goldDuration"><option value="2">شهران — 60$</option><option value="4">4 أشهر — 120$</option><option value="6">6 أشهر — 180$</option><option value="8">8 أشهر — 240$</option><option value="10">10 أشهر — 360$</option><option value="12">عام كامل — 480$</option></select><div class="price-info" id="goldPrice">60 USD</div><button class="btn" onclick="purchase('pro_gold','goldDuration')">اشتراك الآن</button></div>
+<div class="plan paid" style="border-color:#f97316"><div class="plan-title">💎 Gemalot Pro Extra</div><div class="small">100 رسالة يومياً · الحزمة الكاملة · Gemini<br>🎁 عرض خاص: عام ونصف — 1000$ (حتى 5 جانفي)</div><select class="price-select" id="extraDuration"><option value="1">شهر واحد — 60$</option><option value="2">شهران — 90$</option><option value="3">3 أشهر — 120$</option><option value="4">4 أشهر — 240$</option><option value="5">5 أشهر — 280$</option><option value="6">6 أشهر — 360$</option><option value="7">7 أشهر — 400$</option><option value="8">8 أشهر — 480$</option><option value="9">9 أشهر — 520$</option><option value="10">10 أشهر — 600$</option><option value="11">11 شهراً — 650$</option><option value="12">عام كامل — 720$</option><option value="18">🎁 عام ونصف (عرض خاص حتى 5 جانفي) — 1000$</option></select><div class="price-info" id="extraPrice">60 USD</div><button class="btn" onclick="purchase('pro_extra','extraDuration')">اشتراك الآن</button></div>
+<div class="plan paid" style="border-color:#a855f7"><div class="plan-title">👑 Gemalot Pro Ultra</div><div class="small">120 رسالة يومياً · المزايا الحصرية:<br>• تذكّر المعلومات من المحادثات السابقة<br>• إمكانية رفع معلومات أو إعلانات ترويجية<br>• إرسال إشعارات ترويجية للمستخدمين</div><select class="price-select" id="ultraDuration"><option value="0.5">نصف شهر — 40$</option><option value="1">شهر واحد — 80$</option><option value="1.5">شهر ونصف — 120$</option><option value="2">شهران — 160$</option><option value="3">3 أشهر — 240$</option><option value="4.5">4 أشهر ونصف — 360$</option><option value="5">5 أشهر — 400$</option><option value="5.5">5 أشهر ونصف — 440$</option><option value="6">6 أشهر — 480$</option><option value="7">7 أشهر — 560$</option><option value="8">8 أشهر — 640$</option><option value="8.5">8 أشهر ونصف — 680$</option><option value="9">9 أشهر — 720$</option><option value="10">10 أشهر — 800$</option><option value="11">11 شهراً — 880$</option><option value="12">عام كامل — 960$</option></select><div class="price-info" id="ultraPrice">40 USD</div><button class="btn" onclick="purchase('pro_ultra','ultraDuration')">اشتراك الآن</button></div>
+
+<div id="paymentMessage" class="message"></div></div>
+<div class="card"><h2>Alislamiah Credit 💳</h2><div class="small">يتم الدفع مباشرة من محفظتك في Alislamiah Credit. إذا كانت عملة محفظتك مختلفة عن الدولار، يتم حساب المبلغ المعادل باستخدام سعر الصرف المعتمد من الإدارة.</div><button class="btn secondary" onclick="location.href='https://alislamiah.github.io/Alislamiah-Credit-card/'">فتح Alislamiah Credit</button></div>
 </div>
 <script type="module">
 import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 import{getFirestore,doc,getDoc,runTransaction,collection,serverTimestamp,Timestamp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",authDomain:"alislamiah-ai-34202.firebaseapp.com",projectId:"alislamiah-ai-34202",storageBucket:"alislamiah-ai-34202.firebasestorage.app",messagingSenderId:"683051452829",appId:"1:683051452829:web:e96e40422c7f31e563c774",measurementId:"G-LFQLND010S"};
-const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
-const auth=getAuth(app),db=getFirestore(app);
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);const auth=getAuth(app),db=getFirestore(app);
 let currentUser=null,busy=false;
-const prices={pro_plus:{3:60,6:120,9:180,12:200},pro_gold:{1:30,2:60,3:90,4:120,5:150,6:180,7:210,8:240,9:270,10:300,11:330,12:360},pro_extra:{1:30,3:60,4:90,5:240,10:480,12:520}};
-const durations={plusDuration:"plusPrice",goldDuration:"goldPrice",extraDuration:"extraPrice"};
-function updatePrices(){for(const[selectId,priceId]of Object.entries(durations)){const select=document.getElementById(selectId);const plan=selectId==="plusDuration"?"pro_plus":selectId==="goldDuration"?"pro_gold":"pro_extra";document.getElementById(priceId).textContent=prices[plan][select.value]+" USD";}}
+// الأسعار الجديدة: المدة بالأشهر (0.5 = نصف شهر)
+const prices={"pro_plus": {"3": 30, "6": 60, "9": 90, "12": 120}, "pro_gold": {"2": 60, "4": 120, "6": 180, "8": 240, "10": 360, "12": 480}, "pro_extra": {"1": 60, "2": 90, "3": 120, "4": 240, "5": 280, "6": 360, "7": 400, "8": 480, "9": 520, "10": 600, "11": 650, "12": 720, "18": 1000}, "pro_ultra": {"0.5": 40, "1": 80, "1.5": 120, "2": 160, "3": 240, "4.5": 360, "5": 400, "5.5": 440, "6": 480, "7": 560, "8": 640, "8.5": 680, "9": 720, "10": 800, "11": 880, "12": 960}};
+const dailyLimits={pro_plus:25,pro_gold:50,pro_extra:100,pro_ultra:120};
+const durations={plusDuration:["pro_plus","plusPrice"],goldDuration:["pro_gold","goldPrice"],extraDuration:["pro_extra","extraPrice"],ultraDuration:["pro_ultra","ultraPrice"]};
+function updatePrices(){for(const[id,[plan,pid]]of Object.entries(durations))document.getElementById(pid).textContent=prices[plan][document.getElementById(id).value]+" USD";}
 Object.keys(durations).forEach(id=>document.getElementById(id).addEventListener("change",updatePrices));
-function message(text,type="info"){const el=document.getElementById("paymentMessage");el.className="message "+type;el.textContent=text;}
-function expiryDate(plan,duration){const d=new Date();if(plan==="pro_extra"&&duration===1)d.setDate(d.getDate()+7);else if(plan==="pro_extra"&&duration===3)d.setDate(d.getDate()+21);else if(plan==="pro_extra"&&duration===4)d.setMonth(d.getMonth()+1);else d.setMonth(d.getMonth()+duration);return d;}
-function showStatus(data){const box=document.getElementById("statusBox"),info=document.getElementById("countInfo");const exp=data&&data.expiresAt?(data.expiresAt.toDate?data.expiresAt.toDate():new Date(data.expiresAt)):null;if(data&&data.status==="active"&&exp&&exp.getTime()>Date.now()){box.className="status active";box.textContent="✓ "+data.plan+" - اشتراك فعال";info.textContent="ينتهي الاشتراك: "+exp.toLocaleDateString();}else{box.className="status inactive";box.textContent="✗ وضع عادي - مجاني";info.textContent="لا يوجد اشتراك مدفوع فعال حالياً.";}}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){document.getElementById("statusBox").textContent="يرجى تسجيل الدخول في Alislamiah Credit أولاً";document.getElementById("statusBox").className="status inactive";return;}try{const snap=await getDoc(doc(db,"accounts",user.uid,"subscriptions","gemalot"));showStatus(snap.exists()?snap.data():null);}catch(e){showStatus(null);}message("تم التعرف على حسابك. يمكنك اختيار الباقة والاشتراك.","success");});
-window.purchase=async function(plan,selectId){
-if(busy)return;
-if(!currentUser){message("يرجى تسجيل الدخول إلى Alislamiah Credit أولاً.","error");return;}
-const duration=Number(document.getElementById(selectId).value);const priceUSD=prices[plan][duration];
-if(!priceUSD){message("مدة الاشتراك غير صحيحة.","error");return;}
-if(!confirm("تأكيد الاشتراك؟\n\nالباقة: "+plan+"\nالمدة: "+duration+"\nالسعر: "+priceUSD+" USD\n\nسيتم خصم المبلغ من محفظتك."))return;
-busy=true;message("جارٍ تنفيذ الخصم وتفعيل الاشتراك...");
-document.querySelectorAll(".plan button").forEach(b=>b.disabled=true);
-try{
-const accountRef=doc(db,"accounts",currentUser.uid);
-const result=await runTransaction(db,async tx=>{
-const accountSnap=await tx.get(accountRef);
-if(!accountSnap.exists())throw new Error("الحساب أو المحفظة غير موجودة.");
-const account=accountSnap.data();const currency=account.currency||"USD";let amount=priceUSD;
-if(currency!=="USD"){const settingsSnap=await tx.get(doc(db,"system","settings"));const rate=settingsSnap.exists()&&settingsSnap.data().rates?settingsSnap.data().rates[currency]:null;if(!rate)throw new Error("سعر صرف "+currency+" غير مضبوط من الإدارة.");amount=Number((priceUSD*rate).toFixed(2));}
-const balance=Number(account.balance||0);
-if(balance<amount)throw new Error("لا يوجد رصيد كافٍ في محفظتك. يرجى تعبئة Alislamiah Credit.");
-const expiresAt=Timestamp.fromDate(expiryDate(plan,duration));
+function message(t,type="info"){const e=document.getElementById("paymentMessage");e.className="message "+type;e.textContent=t;}
+function expiryDate(duration){const d=new Date();const whole=Math.floor(duration),half=duration-whole;d.setMonth(d.getMonth()+whole);if(half)d.setDate(d.getDate()+15);return d;}
+function showStatus(data){const box=document.getElementById("statusBox"),info=document.getElementById("countInfo");const exp=data?.expiresAt?(data.expiresAt.toDate?data.expiresAt.toDate():new Date(data.expiresAt)):null;if(data?.status==="active"&&exp>Date.now()){box.className="status active";box.textContent="✓ "+data.plan+" - اشتراك فعال ("+(data.dailyLimit||dailyLimits[data.plan]||"")+" رسالة يومياً)";info.textContent="ينتهي الاشتراك: "+exp.toLocaleDateString();}else{box.className="status inactive";box.textContent="✗ وضع عادي - مجاني";info.textContent="لا يوجد اشتراك مدفوع فعال حالياً.";}}
+onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){document.getElementById("statusBox").textContent="يرجى تسجيل الدخول في Alislamiah Credit أولاً";return;}try{const s=await getDoc(doc(db,"accounts",user.uid,"subscriptions","gemalot"));showStatus(s.exists()?s.data():null);}catch(e){showStatus(null);}message("تم التعرف على حسابك. يمكنك اختيار الباقة والاشتراك.","success");});
+window.purchase=async function(plan,selectId){if(busy)return;if(!currentUser)return message("يرجى تسجيل الدخول إلى Alislamiah Credit أولاً.","error");
+const duration=Number(document.getElementById(selectId).value),priceUSD=prices[plan][String(duration)];
+if(!priceUSD)return message("مدة الاشتراك غير صحيحة.","error");
+if(plan==="pro_extra"&&duration===18&&new Date()>new Date(new Date().getFullYear(),0,5,23,59,59)&&new Date().getMonth()===0)return message("انتهى العرض الخاص.","error");
+if(!confirm("تأكيد الاشتراك؟\n\nالباقة: "+plan+"\nالمدة: "+duration+" شهر\nالسعر: "+priceUSD+" USD\n\nسيتم خصم المبلغ من محفظتك."))return;
+busy=true;message("جارٍ تنفيذ الخصم وتفعيل الاشتراك...");document.querySelectorAll(".plan button").forEach(b=>b.disabled=true);
+try{const accountRef=doc(db,"accounts",currentUser.uid);
+const result=await runTransaction(db,async tx=>{const snap=await tx.get(accountRef);if(!snap.exists())throw new Error("الحساب أو المحفظة غير موجودة.");
+const account=snap.data(),currency=account.currency||"USD";let amount=priceUSD;
+if(currency!=="USD"){const s=await tx.get(doc(db,"system","settings"));const rate=s.exists()&&s.data().rates?s.data().rates[currency]:null;if(!rate)throw new Error("سعر صرف "+currency+" غير مضبوط من الإدارة.");amount=Number((priceUSD*rate).toFixed(2));}
+const balance=Number(account.balance||0);if(balance<amount)throw new Error("لا يوجد رصيد كافٍ في محفظتك. يرجى تعبئة Alislamiah Credit.");
+const expiresAt=Timestamp.fromDate(expiryDate(duration)),dailyLimit=dailyLimits[plan];
 tx.update(accountRef,{balance:Number((balance-amount).toFixed(2)),updatedAt:serverTimestamp()});
 const txRef=doc(collection(accountRef,"transactions"));
 tx.set(txRef,{type:"expense",title:"اشتراك Gemalot "+plan,application:"gemalot",plan,duration,amount,currency,priceUSD,createdAt:serverTimestamp()});
-tx.set(doc(accountRef,"subscriptions","gemalot"),{application:"gemalot",plan,duration,status:"active",priceUSD,amount,currency,expiresAt,updatedAt:serverTimestamp()});
-return{transactionId:txRef.id,subscription:{plan,status:"active",expiresAt}};
-});
-message("✓ تم الخصم بنجاح وتفعيل اشتراكك "+plan+" مباشرة. رقم العملية: "+result.transactionId,"success");
-showStatus(result.subscription);
-}catch(error){console.error(error);message(error.code==="permission-denied"?"مرفوض من قواعد فايرستور. تأكد من تحديث القواعد.":error.message||"حدث خطأ أثناء عملية الاشتراك.","error");}
-finally{busy=false;document.querySelectorAll(".plan button").forEach(b=>b.disabled=false);}
-};
+tx.set(doc(accountRef,"subscriptions","gemalot"),{application:"gemalot",plan,duration,status:"active",priceUSD,amount,currency,dailyLimit,expiresAt,updatedAt:serverTimestamp()});
+return{transactionId:txRef.id,subscription:{plan,status:"active",expiresAt,dailyLimit}};});
+message("✓ تم الخصم بنجاح وتفعيل اشتراكك "+plan+" مباشرة. رقم العملية: "+result.transactionId,"success");showStatus(result.subscription);
+}catch(e){message(e.code==="permission-denied"?"مرفوض من قواعد فايرستور. تأكد من تحديث القواعد.":e.message||"حدث خطأ أثناء عملية الاشتراك.","error");}
+finally{busy=false;document.querySelectorAll(".plan button").forEach(b=>b.disabled=false);}};
 updatePrices();
-</script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
-</html>
+</script></body></html>
