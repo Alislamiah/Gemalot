@@ -672,18 +672,7 @@ async function searchAllSources(q,preferredLang){
   }
   return null;
 }
-const chatKnowledge=[
-{roots:["كيف يمكنك مساعدتك","مرحبا","السلام عليكم","أهلا"],reply:"وعليكم السلام! أنا Gemalot مساعدك الذكي Alislamiah-AI، جاهز لإجابتك."},
-{roots:["نواقض الوضوء"],reply:"نواقض الوضوء: الخارج من السبيلين، زوال العقل، مس الفرج بشهوة، أكل لحم الإبل، وغيرها."},
-{roots:["أحكام الصيام","الصيام"],reply:"الصيام ركن من أركان الإسلام، شروطه الإسلام والبلوغ والعقل والإقامة والصحة."},
-{roots:["أحكام سجود السهو"],reply:"سجود السهو مشروع لجبر ما حصل في الصلاة من زيادة أو نقص."},
-{roots:["الوقت","أهمية الوقت","تعبير عن الوقت"],reply:"يعد الوقت من أثمن النعم التي يمتلكها الإنسان، فهو أساس النجاح والتقدم في الحياة."},
-{roots:["الوطن","حب الوطن","تعبير عن الوطن"],reply:"الوطن ليس مجرد أرض نعيش فوقها، بل هو تاريخنا وذكرياتنا وهويتنا التي نفخر بها بين الأمم."},
-{roots:["Alislamiah AI","ماهي Alislamiah AI","شبكة الإسلامية"],reply:"Alislamiah AI هو محرك البحث الذكي المطور بواسطة شبكة Alislamiah."},
-{roots:["Gemalot","Gemalot AI","جيمايلوت","من أنت","من انت"],reply:"Gemalot هو مساعدك الذكي الذاتي، تم تطويري بواسطة شبكة Alislamiah لخدمتك وإجابة استفساراتك."},
-{roots:["من الذي صنعك","من هو مطورك","من طورك","من صنعك"],reply:"أنا نموذج ذكاء اصطناعي نصي تم تطويري بواسطة شبكة Alislamiah.\nمطوري هو المدير العام لشبكة الإسلامية الرقمية (The General Director of Alislamiah Digital Network)."},
-{roots:["إلى اللقاء","مع السلامة","باي","وداعاً"],reply:"في أمان الله ورعايته! أتمنى أن أكون قد أفدتك، وتسعدني عودتك دائماً."}
-];
+const chatKnowledge=[]; // حذفت قاعدة البيانات المحلية
 function localReplyFor(lower){
   for(const item of chatKnowledge){
     for(const root of item.roots){
@@ -877,6 +866,7 @@ const _origAsk=window.askAlislamiahGemini;
 const _origMem=window.ultraMemory;
 function keywords(q){const stop="في من إلى على أن إن ما لا لم لن هو هي كان يكون هذا هذه ذلك التي الذي مع عن عند بعد قبل بين غير كل أي كيف لماذا متى أين هل قد لقد ثم أو و يا".split(" ");return q.replace(/[؟?.,،:؛!()«»"]/g," ").split(/\s+/).filter(w=>w.length>2&&!stop.includes(w)).slice(0,8).join(" ")||q.slice(0,80);}
 async function J(u){const r=await safeFetch(u);if(!r)return null;try{return await r.json();}catch(e){return null;}}
+async function siteText(url,k){const r=await safeFetch(url);if(!r)return null;const h=await r.text();const t=h.replace(/<script[\s\S]*?<\/script>/g," ").replace(/<style[\s\S]*?<\/style>/g," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();return t.slice(0,500)||null;}
 const S=[
 ["Wikipedia عربي",async k=>{const r=await searchWikipediaLang(k,"ar");return r?r.text:null;}],
 ["Wikipedia English",async k=>{const r=await searchWikipediaLang(k,"en");return r?r.text:null;}],
@@ -897,7 +887,18 @@ const S=[
 ["REST Countries",async k=>{const d=await J(`https://restcountries.com/v3.1/name/${encodeURIComponent(k)}`);const r=Array.isArray(d)?d[0]:null;return r?r.name.common+" — العاصمة: "+(r.capital?.[0]||"")+"، السكان: "+r.population:null;}],
 ["OpenStreetMap",async k=>{const d=await J(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(k)}&format=json&limit=3`);return d?.[0]?.display_name||null;}],
 ["Wiktionary",async k=>{const d=await J(`https://ar.wiktionary.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(k)}&format=json&origin=*&srlimit=3`);const r=d?.query?.search?.[0];return r?r.title+" — "+r.snippet.replace(/<[^>]+>/g,""):null;}],
-["القرآن الكريم",async k=>{const d=await J(`https://api.alquran.cloud/v1/search/${encodeURIComponent(k.split(" ")[0])}/all/ar`);const m=d?.data?.matches?.[0];return m?m.text+" ("+m.surah.name+" "+m.numberInSurah+")":null;}]
+["القرآن الكريم",async k=>{const d=await J(`https://api.alquran.cloud/v1/search/${encodeURIComponent(k.split(" ")[0])}/all/ar`);const m=d?.data?.matches?.[0];return m?m.text+" ("+m.surah.name+" "+m.numberInSurah+")":null;}],
+["Alislamiah465",async k=>siteText("https://alislamiah.github.io/Alislamiah465/",k)],
+["Alislamiah For Developers",async k=>siteText("https://alislamiah.github.io/Alislamiah-For-Devleoppers/",k)],
+["Midad-Docs",async k=>siteText("https://alislamiah.github.io/Midad-Docs",k)],
+["Midad-EBTB",async k=>siteText("https://alislamiah.github.io/Midad-EBTB/",k)],
+["Midad-Power-slides",async k=>siteText("https://alislamiah.github.io/Midad-Power-slides/",k)],
+["Alislamiah-Sales",async k=>siteText("https://alislamiah.github.io/Alislamiah-Sales",k)],
+["Alislamiah-AI",async k=>siteText("https://alislamiah.github.io/Alislamiah-AI/",k)],
+["Gemalot",async k=>siteText("https://alislamiah.github.io/Gemalot/",k)],
+["Open-Meteo طقس",async k=>{const d=await J(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(k)}&count=1&language=ar`);const r=d?.results?.[0];if(!r)return null;const w=await J(`https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}&current=temperature_2m,wind_speed_10m`);return r.name+" — الحرارة: "+w?.current?.temperature_2m+"°، الرياح: "+w?.current?.wind_speed_10m;}],
+["أسعار العملات",async k=>{const d=await J("https://open.er-api.com/v6/latest/USD");return d?.rates?"1 دولار = "+d.rates.DZD+" دينار جزائري، "+d.rates.EUR+" يورو":null;}],
+["NASA",async k=>{const d=await J(`https://images-api.nasa.gov/search?q=${encodeURIComponent(k)}&media_type=image`);const r=d?.collection?.items?.[0]?.data?.[0];return r?r.title+" — "+(r.description||"").slice(0,300):null;}]
 ];
 const _origMulti=window.fetchGemalotMultiSource;
 window.fetchGemalotMultiSource=async function(q){if(typeof getCurrentModel==="function"&&getCurrentModel()==="pro_ultra"&&isUltra())return null;return _origMulti(q);};
@@ -931,8 +932,12 @@ window.askAlislamiahGemini=async function(userText){
   if(!(typeof getCurrentModel==="function"&&getCurrentModel()==="pro_ultra"&&isUltra()))return _origAsk(userText);
   const src=(window.__ultraSources||[]).map(s=>"["+s.name+"] "+s.text).join("\n").slice(0,7000);
   const hist=(window.messages||[]).slice(-8).map(m=>(m.sender==="user"?"المستخدم: ":"Gemalot: ")+m.text).join("\n").slice(0,3000);
-  const prompt="أنت Gemalot Pro Ultra، أقوى نموذج في Gemalot. أجب بنفس لغة المستخدم إجابة كاملة وعميقة، ولا تقل أبداً لا توجد إجابة دقيقة. أنت تجيب على أسئلة البحث والحفظ، وأيضاً أسئلة الفهم واقتراح الحلول والتخطيط والتفكير والتحليل والمقارنة واتخاذ القرار. إذا كان السؤال تخطيطاً: قدم خطة واقعية بمراحل، المفاضلات بين الحلول، المخاطر المحتملة، كيف تقاس نجاح كل حل، واذكر بوضوح المعلومات التي تحتاجها قبل قرارات نهائية، ولا تفترض موارد غير محدودة. استعمل المصادر العشرين إن كانت ذات صلة واذكر أسماءها، وتجاهل ما لا علاقة له. لا تذكر ذكريات سابقة إلا إذا كانت ذات صلة مباشرة.\n\nالمحادثة:\n"+hist+"\n\nالمصادر:\n"+(src||"لا مصادر ذات صلة، أجب من فهمك وتفكيرك")+"\n\nطلب المستخدم: "+userText;
-  const t=await brain(prompt);
+  const prompt="أنت Gemalot Pro Ultra، أقوى نموذج في Gemalot. أجب بنفس لغة المستخدم إجابة كاملة وعميقة، ولا تقل أبداً لا توجد إجابة دقيقة. أنت تجيب على أسئلة البحث والحفظ، وأيضاً أسئلة الفهم واقتراح الحلول والتخطيط والتفكير والتحليل والمقارنة واتخاذ القرار. إذا كان السؤال تخطيطاً: قدم خطة واقعية بمراحل، المفاضلات بين الحلول، المخاطر المحتملة، كيف تقاس نجاح كل حل، واذكر بوضوح المعلومات التي تحتاجها قبل قرارات نهائية، ولا تفترض موارد غير محدودة. تستطيع إنشاء جداول بصيغة Markdown، وكتابة عرض تقديمي شريحة بشريحة (عنوان ونقاط وملاحظات المتحدث)، وكتابة نصوص ومقالات، وسيرة ذاتية احترافية، وتحرير المستندات وتصحيحها وإعادة صياغتها، وحل المسائل الحسابية خطوة بخطوة مع التحقق من النتيجة النهائية بالتعويض. أجب على جميع الأسئلة مهما كان نوعها. استعمل المصادر إن كانت ذات صلة واذكر أسماءها، وتجاهل ما لا علاقة له. لا تذكر ذكريات سابقة إلا إذا كانت ذات صلة مباشرة.\n\nالمحادثة:\n"+hist+"\n\nالمصادر:\n"+(src||"لا مصادر ذات صلة، أجب من فهمك وتفكيرك")+"\n\nطلب المستخدم: "+userText;
+  let t=await brain(prompt);
+  if(t&&(userText.length>100||/\d/.test(userText))){
+    const v=await brain("راجع هذا الجواب كمدقق صارم: صحح أي خطأ حسابي أو منطقي، أكمل أي جزء ناقص من السؤال، واحذف التكرار. أعد الجواب النهائي الكامل فقط، بنفس لغة السؤال، دون أن تذكر أنك تراجع.\n\nالسؤال:\n"+userText+"\n\nالجواب:\n"+t);
+    if(v&&v.length>50)t=v;
+  }
   if(t)return t;
   try{return await _origAsk(prompt);}catch(e){}
   const srcNames=(window.__ultraSources||[]).map(x=>x.name).join(" + ");
