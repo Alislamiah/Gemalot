@@ -223,7 +223,7 @@ async function geminiCall(body,models){
   throw lastError||new Error("تعذر الاتصال بـ Gemini");
 }
 async function askAlislamiahGemini(userText){
-  const systemPrompt="أنت Gemalot، مساعد ذكي تابع لشبكة Alislamiah. أجب بدقة ووضوح بنفس لغة المستخدم. لا تختلق معلومات. إذا لم تكن متأكداً قل ذلك. للأسئلة الشرعية اعتمد الكتاب والسنة. تستطيع: حل المسائل الرياضية، مشاكل الحياة اليومية، اقتراح حلول للمؤسسات، كتابة السيرة الذاتية والنصوص، إنشاء جداول، خطط عروض تقديمية. عند ذكر مصادر لا تدمجها داخل النص بل اتركها للنظام. كن مهذباً ومفيداً.";
+  const systemPrompt="أنت Gemalot من شبكة Alislamiah. أجب بدقة وبنفس لغة المستخدم. لا تختلق أرقاماً أو حقائق. إن لم تكن متأكداً صرّح بذلك. للقرآن والفقه: اعتمد المعرفة الثابتة من الكتاب والسنة دون ابتداع. للمشاكل اليومية والمعقدة: قدّم حلولاً عملية مرتبة خطوات، مع إيجابيات/سلبيات عند الحاجة. للأسئلة العلمية والتقنية: كن دقيقاً واذكر إن كانت المعلومة مبسطة. لا تكتب قائمة مصادر داخل النص.";
   return geminiCall({contents:[{role:"user",parts:[{text:systemPrompt+"\n\nسؤال المستخدم: "+userText}]}],generationConfig:{temperature:0.4,maxOutputTokens:1536}},GEMINI_MODELS);
 }
 async function analyzeImageWithGemini(base64DataUrl,userQuestion){
@@ -453,10 +453,18 @@ function appendMessage(text,sender,save=true,source,htmlContent,sourcesList){
       srcArr.forEach((s,i)=>{
         const chip=document.createElement("button");chip.type="button";chip.className="source-chip";
         chip.title=s.name||("مصدر "+(i+1));
-        const ico=document.createElement("span");ico.className="src-ico";
-        ico.textContent=(s.name||"S").slice(0,2).toUpperCase();
-        chip.appendChild(ico);
-        const label=document.createElement("span");label.textContent=(s.name||"مصدر").slice(0,18);
+        const iconUrl = s.icon || iconForSource(s.name, s.url);
+        if(iconUrl){
+          const img=document.createElement("img");
+          img.src=iconUrl; img.alt=""; img.referrerPolicy="no-referrer";
+          img.onerror=function(){ this.style.display="none"; const fb=document.createElement("span"); fb.className="src-ico"; fb.textContent=(s.name||"S").charAt(0).toUpperCase(); this.replaceWith(fb); };
+          chip.appendChild(img);
+        } else {
+          const ico=document.createElement("span");ico.className="src-ico";
+          ico.textContent=(s.name||"S").charAt(0).toUpperCase();
+          chip.appendChild(ico);
+        }
+        const label=document.createElement("span");label.textContent=(s.name||"مصدر").slice(0,22);
         chip.appendChild(label);
         chip.onclick=function(e){e.stopPropagation();panel.classList.toggle("open");};
         row.appendChild(chip);
@@ -642,87 +650,207 @@ function solveMathPro(text){
 }
 async function safeFetch(url){try{const r=await fetch(url);if(!r.ok)return null;return r;}catch{return null;}}
 
-function guessSourceUrl(name){
-  if(!name)return null;
-  const n=String(name).toLowerCase();
-  const map={
-    "wikipedia":"https://ar.wikipedia.org","ويكيبيديا":"https://ar.wikipedia.org",
-    "duckduckgo":"https://duckduckgo.com","mdn":"https://developer.mozilla.org",
-    "gemini":"https://gemini.google.com","github":"https://github.com",
-    "openalex":"https://openalex.org","crossref":"https://www.crossref.org",
-    "open library":"https://openlibrary.org","math.js":"https://mathjs.org",
-    "pollinations":"https://pollinations.ai","gemalot db":null,"قاعدة بيانات محلية":null
-  };
-  for(const k in map){if(n.includes(k))return map[k];}
-  if(n.includes("alislamiah")||n.includes("الإسلامية")||n.includes("midad")||n.includes("nazim")){
-    return "https://alislamiah.github.io/";
+
+/* ===== سجل المصادر حسب المجال + أيقونات حقيقية ===== */
+const SOURCE_ICONS = {
+  wikipedia: "https://www.wikipedia.org/static/favicon/wikipedia.ico",
+  "wikipedia ar": "https://www.wikipedia.org/static/favicon/wikipedia.ico",
+  "wikipedia en": "https://www.wikipedia.org/static/favicon/wikipedia.ico",
+  duckduckgo: "https://duckduckgo.com/favicon.ico",
+  google: "https://www.google.com/favicon.ico",
+  bing: "https://www.bing.com/sa/simg/favicon-trans-bg-blue-mg.ico",
+  mdn: "https://developer.mozilla.org/favicon-48x48.png",
+  github: "https://github.githubassets.com/favicons/favicon.png",
+  stackoverflow: "https://cdn.sstatic.net/Sites/stackoverflow/Img/favicon.ico",
+  arxiv: "https://arxiv.org/favicon.ico",
+  pubmed: "https://www.ncbi.nlm.nih.gov/favicon.ico",
+  openalex: "https://openalex.org/img/openalex-logo-icon.png",
+  crossref: "https://assets.crossref.org/logo/crossref-logo-round-200.png",
+  "open library": "https://openlibrary.org/static/images/openlibrary-logo-tighter.svg",
+  wikidata: "https://www.wikidata.org/static/favicon/wikidata.ico",
+  gemini: "https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg",
+  "math.js": "https://mathjs.org/favicon.ico",
+  "alislamiah-ai": "https://alislamiah.github.io/Alislamiah-AI/favicon.ico",
+  "alislamiah-_net": "https://alislamiah.github.io/favicon.ico",
+  alislamiah465: "https://alislamiah.github.io/favicon.ico",
+  "midad-docs": "https://alislamiah.github.io/favicon.ico",
+  "midad-ebtb": "https://alislamiah.github.io/favicon.ico",
+  "midad-power-slides": "https://alislamiah.github.io/favicon.ico",
+  "alislamiah-sales": "https://alislamiah.github.io/favicon.ico",
+  "alislamiah-for-devleoppers": "https://alislamiah.github.io/favicon.ico",
+  nazim: "https://nazim10-u.github.io/nazim/favicon.ico",
+  quran: "https://www.wikipedia.org/static/favicon/wikipedia.ico",
+  "gemalot db": null,
+  pollinations: "https://pollinations.ai/favicon.ico"
+};
+
+function iconForSource(name, url){
+  if(!name && !url) return null;
+  const n = String(name||"").toLowerCase();
+  for(const k of Object.keys(SOURCE_ICONS)){
+    if(n.includes(k) || k.includes(n.slice(0,8))) return SOURCE_ICONS[k];
   }
+  // favicon من الدومين إن وُجد رابط
+  try{
+    if(url && /^https?:\/\//i.test(url)){
+      const u = new URL(url);
+      return u.origin + "/favicon.ico";
+    }
+  }catch(e){}
   return null;
 }
 
-/* مصادر شبكة الإسلامية المضافة */
+function guessSourceUrl(name){
+  if(!name) return null;
+  const n = String(name).toLowerCase();
+  const map = {
+    wikipedia:"https://ar.wikipedia.org", "ويكيبيديا":"https://ar.wikipedia.org",
+    duckduckgo:"https://duckduckgo.com", mdn:"https://developer.mozilla.org",
+    gemini:"https://gemini.google.com", github:"https://github.com",
+    openalex:"https://openalex.org", crossref:"https://www.crossref.org",
+    "open library":"https://openlibrary.org", "math.js":"https://mathjs.org",
+    pubmed:"https://pubmed.ncbi.nlm.nih.gov", arxiv:"https://arxiv.org",
+    stackoverflow:"https://stackoverflow.com", bing:"https://www.bing.com",
+    google:"https://www.google.com",
+    quran:"https://ar.wikipedia.org/wiki/القرآن",
+    "alislamiah-ai":"https://alislamiah.github.io/Alislamiah-AI/",
+    "alislamiah-_net":"https://alislamiah.github.io/Alislamiah-_net/",
+    alislamiah465:"https://alislamiah.github.io/Alislamiah465/",
+    "midad-docs":"https://alislamiah.github.io/Midad-Docs/",
+    "midad-ebtb":"https://alislamiah.github.io/Midad-EBTB/",
+    "midad-power-slides":"https://alislamiah.github.io/Midad-Power-slides/",
+    "alislamiah-sales":"https://alislamiah.github.io/Alislamiah-Sales/",
+    "alislamiah-for-devleoppers":"https://alislamiah.github.io/Alislamiah-For-Devleoppers/",
+    nazim:"https://nazim10-u.github.io/nazim/"
+  };
+  for(const k in map){ if(n.includes(k)) return map[k]; }
+  if(n.includes("alislamiah")||n.includes("الإسلامية")||n.includes("midad")) return "https://alislamiah.github.io/";
+  return null;
+}
+
 const ALISLAMIAH_SOURCES = [
-  {name:"Alislamiah465", url:"https://alislamiah.github.io/Alislamiah465/", keywords:["alislamiah465","465"]},
-  {name:"Alislamiah-_net", url:"https://alislamiah.github.io/Alislamiah-_net/", keywords:["alislamiah-_net","الإسلامية نت","net"]},
-  {name:"Alislamiah-AI", url:"https://alislamiah.github.io/Alislamiah-AI/", keywords:["alislamiah-ai","محرك","بحث"]},
-  {name:"Alislamiah-For-Devleoppers", url:"https://alislamiah.github.io/Alislamiah-For-Devleoppers/", keywords:["developer","مطورين","dev"]},
-  {name:"Midad-Docs", url:"https://alislamiah.github.io/Midad-Docs/", keywords:["midad-docs","مستندات","docs","نصوص"]},
-  {name:"Midad-EBTB", url:"https://alislamiah.github.io/Midad-EBTB/", keywords:["midad-ebtb","جداول","ebtb","جدول"]},
-  {name:"Midad-Power-slides", url:"https://alislamiah.github.io/Midad-Power-slides/", keywords:["slides","عرض","تقديم","power"]},
-  {name:"Alislamiah-Sales", url:"https://alislamiah.github.io/Alislamiah-Sales/", keywords:["sales","مبيعات","بيع"]},
-  {name:"nazim", url:"https://nazim10-u.github.io/nazim/", keywords:["nazim","ناظم"]}
+  {name:"Alislamiah465", url:"https://alislamiah.github.io/Alislamiah465/", keywords:["alislamiah465","465"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Alislamiah-_net", url:"https://alislamiah.github.io/Alislamiah-_net/", keywords:["alislamiah-_net","الإسلامية نت","net"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Alislamiah-AI", url:"https://alislamiah.github.io/Alislamiah-AI/", keywords:["alislamiah-ai","محرك","بحث"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Alislamiah-For-Devleoppers", url:"https://alislamiah.github.io/Alislamiah-For-Devleoppers/", keywords:["developer","مطورين","dev"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Midad-Docs", url:"https://alislamiah.github.io/Midad-Docs/", keywords:["midad-docs","مستندات","docs","نصوص"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Midad-EBTB", url:"https://alislamiah.github.io/Midad-EBTB/", keywords:["midad-ebtb","جداول","ebtb","جدول"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Midad-Power-slides", url:"https://alislamiah.github.io/Midad-Power-slides/", keywords:["slides","عرض","تقديم","power"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"Alislamiah-Sales", url:"https://alislamiah.github.io/Alislamiah-Sales/", keywords:["sales","مبيعات","بيع"], icon:"https://alislamiah.github.io/favicon.ico"},
+  {name:"nazim", url:"https://nazim10-u.github.io/nazim/", keywords:["nazim","ناظم"], icon:"https://nazim10-u.github.io/nazim/favicon.ico"}
 ];
+
+/* تصنيف السؤال حسب المجال */
+function detectDomain(text){
+  const t = (text||"").toLowerCase();
+  if(/قرآن|سورة|آية|آيات|تفسير|حديث|فقه|صلاة|زكاة|حج|صيام|وضوء|إيمان|شرع|نبي|رسول|مصحف|تجويد|قراءة/.test(t) || /quran|surah|hadith|fiqh|islam/.test(t))
+    return "islamic";
+  if(/كود|برمجة|html|css|javascript|python|java|react|api|bug|function|خوارزم|برمج|debug|sql|typescript/.test(t))
+    return "tech";
+  if(/فيزياء|كيمياء|رياضيات|بيولوجيا|طب|دواء|فضاء|نظري|معادلة|علم|تجربة|بحث علمي|arxiv|pubmed/.test(t))
+    return "science";
+  if(/أدب|شعر|رواية|كاتب|شاعر|شخصية|تاريخ أدبي|مؤلف|قصة|مسرح/.test(t))
+    return "literature";
+  if(/سيرة ذاتية|cv|عرض تقديمي|slides|جدول|مشكلة|حل|كيف|نصيحة|مؤسسة|خطة|إدارة|عمل|وظيفة/.test(t))
+    return "practical";
+  if(/alislamiah|الإسلامية|جيمايلوت|gemalot|midad|مداد|nazim/.test(t))
+    return "alislamiah";
+  return "general";
+}
+
+/* مصادر كل مجال (للعرض + التوجيه) */
+const DOMAIN_SOURCES = {
+  islamic: [
+    {name:"Wikipedia ar", url:"https://ar.wikipedia.org", icon: SOURCE_ICONS.wikipedia},
+    {name:"Quran refs", url:"https://ar.wikipedia.org/wiki/القرآن", icon: SOURCE_ICONS.quran}
+  ],
+  tech: [
+    {name:"MDN", url:"https://developer.mozilla.org", icon: SOURCE_ICONS.mdn},
+    {name:"GitHub", url:"https://github.com", icon: SOURCE_ICONS.github},
+    {name:"Stack Overflow", url:"https://stackoverflow.com", icon: SOURCE_ICONS.stackoverflow},
+    {name:"DuckDuckGo", url:"https://duckduckgo.com", icon: SOURCE_ICONS.duckduckgo}
+  ],
+  science: [
+    {name:"PubMed", url:"https://pubmed.ncbi.nlm.nih.gov", icon: SOURCE_ICONS.pubmed},
+    {name:"arXiv", url:"https://arxiv.org", icon: SOURCE_ICONS.arxiv},
+    {name:"OpenAlex", url:"https://openalex.org", icon: SOURCE_ICONS.openalex},
+    {name:"Wikipedia en", url:"https://en.wikipedia.org", icon: SOURCE_ICONS.wikipedia},
+    {name:"Crossref", url:"https://www.crossref.org", icon: SOURCE_ICONS.crossref}
+  ],
+  literature: [
+    {name:"Wikipedia ar", url:"https://ar.wikipedia.org", icon: SOURCE_ICONS.wikipedia},
+    {name:"Open Library", url:"https://openlibrary.org", icon: SOURCE_ICONS["open library"]},
+    {name:"Wikidata", url:"https://www.wikidata.org", icon: SOURCE_ICONS.wikidata}
+  ],
+  practical: [
+    {name:"Gemalot DB", url:null, icon:null},
+    {name:"DuckDuckGo", url:"https://duckduckgo.com", icon: SOURCE_ICONS.duckduckgo},
+    {name:"Wikipedia ar", url:"https://ar.wikipedia.org", icon: SOURCE_ICONS.wikipedia}
+  ],
+  alislamiah: ALISLAMIAH_SOURCES.map(s=>({name:s.name,url:s.url,icon:s.icon})),
+  general: [
+    {name:"Wikipedia ar", url:"https://ar.wikipedia.org", icon: SOURCE_ICONS.wikipedia},
+    {name:"DuckDuckGo", url:"https://duckduckgo.com", icon: SOURCE_ICONS.duckduckgo},
+    {name:"Alislamiah-AI", url:"https://alislamiah.github.io/Alislamiah-AI/", icon: SOURCE_ICONS["alislamiah-ai"]}
+  ]
+};
 
 async function fetchAlislamiahSource(query){
   const lower=(query||"").toLowerCase();
+  // فقط عندما يسأل المستخدم صراحة عن مواقع الشبكة أو أسمائها
+  const aboutNetwork = lower.includes("alislamiah") || lower.includes("الإسلامية") || lower.includes("جيمايلوت") || lower.includes("gemalot") || lower.includes("midad") || lower.includes("nazim") || lower.includes("مداد");
   const matched=[];
   for(const s of ALISLAMIAH_SOURCES){
-    if(s.keywords.some(k=>lower.includes(k)) || lower.includes(s.name.toLowerCase())){
+    if(s.keywords.some(k=>lower.includes(k)) || lower.includes(s.name.toLowerCase().replace(/-/g,""))){
       matched.push(s);
     }
   }
-  // دائماً نضيف مصادر الشبكة كخيارات موثوقة عند الأسئلة العامة عن الإسلامية
-  if(lower.includes("alislamiah")||lower.includes("الإسلامية")||lower.includes("جيمايلوت")||lower.includes("gemalot")||lower.includes("midad")){
-    ALISLAMIAH_SOURCES.slice(0,4).forEach(s=>{if(!matched.find(m=>m.url===s.url))matched.push(s);});
+  if(!aboutNetwork && !matched.length) return null;
+  if(aboutNetwork && !matched.length){
+    ALISLAMIAH_SOURCES.forEach(s=>matched.push(s));
   }
-  if(!matched.length)return null;
-  const texts=[];
-  const used=[];
-  for(const s of matched.slice(0,5)){
-    try{
-      const proxy="https://api.allorigins.win/get?url="+encodeURIComponent(s.url);
-      const r=await fetch(proxy,{signal:AbortSignal.timeout(6000)});
-      if(!r.ok)continue;
-      const j=await r.json();
-      const raw=(j.contents||"").replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
-      const snippet=raw.slice(0,500);
-      if(snippet.length>40){
-        texts.push("【"+s.name+"】 "+snippet);
-        used.push({name:s.name,url:s.url,snippet:snippet.slice(0,120)});
-      }else{
-        used.push({name:s.name,url:s.url,snippet:"صفحة من شبكة الإسلامية"});
-      }
-    }catch(e){
-      used.push({name:s.name,url:s.url,snippet:"مصدر من شبكة الإسلامية"});
-    }
-  }
-  if(!used.length)return null;
-  return {text:texts.join("\n\n")||"مصادر من شبكة الإسلامية متوفرة.", sources:used};
+  const used = matched.slice(0,8).map(s=>({name:s.name, url:s.url, snippet:"منصة من شبكة Alislamiah"}));
+  // لا نلصق محتوى HTML عشوائي في نص الإجابة — فقط نُرجع قائمة المصادر للعرض كشعارات
+  const names = used.map(u=>u.name).join("، ");
+  return {
+    text: "هذه المنصات تابعة لشبكة Alislamiah:\n• " + used.map(u=>u.name+" — "+u.url).join("\n• "),
+    sources: used,
+    relevantOnly: true
+  };
 }
 
 async function summarizeUrl(url){
-  try{
-    const proxy="https://api.allorigins.win/get?url="+encodeURIComponent(url);
-    const r=await fetch(proxy,{signal:AbortSignal.timeout(8000)});
-    if(!r.ok)return null;
-    const j=await r.json();
-    let raw=(j.contents||"");
-    const titleM=raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const title=titleM?titleM[1].replace(/\s+/g," ").trim():url;
-    raw=raw.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
-    const snippet=raw.slice(0,900);
-    return {title,snippet,url};
-  }catch(e){return null;}
+  const proxies = [
+    (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+    (u) => "https://api.allorigins.win/get?url=" + encodeURIComponent(u),
+    (u) => "https://corsproxy.io/?" + encodeURIComponent(u)
+  ];
+  for(const make of proxies){
+    try{
+      const r = await fetch(make(url), {signal: AbortSignal.timeout(9000)});
+      if(!r.ok) continue;
+      let raw = await r.text();
+      // allorigins /get returns JSON
+      if(raw.trim().startsWith("{")){
+        try{
+          const j = JSON.parse(raw);
+          raw = j.contents || j.data || raw;
+        }catch(e){}
+      }
+      if(!raw || raw.length < 80) continue;
+      const titleM = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = titleM ? titleM[1].replace(/\s+/g," ").trim() : url;
+      const text = raw.replace(/<script[\s\S]*?<\/script>/gi," ")
+        .replace(/<style[\s\S]*?<\/style>/gi," ")
+        .replace(/<[^>]+>/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+      const snippet = text.slice(0, 1200);
+      if(snippet.length < 40) continue;
+      return {title, snippet, url};
+    }catch(e){ continue; }
+  }
+  return null;
 }
 
 function buildMathTable(exprOrData){
@@ -828,10 +956,21 @@ async function fetchGemalotMultiSource(userQuery){
 }
 async function searchWikipediaLang(q,lang){
   try{
-    let res=await safeFetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
-    if(res){const d=await res.json();if(d.extract&&d.extract.length>40)return{text:d.extract,source:`Wikipedia ${lang}`};}
-    res=await safeFetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*`);
-    if(res){const d=await res.json();const first=d.query?.search?.[0]?.title;if(first){res=await safeFetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(first)}`);if(res){const dd=await res.json();if(dd.extract)return{text:dd.extract,source:`Wikipedia ${lang}`};}}}
+    // تنظيف بسيط وتحسين الاستعلام للأسئلة العربية الشائعة
+    let query = (q||"").trim();
+    const mapQ = [
+      [/ماهي\s+أطول\s+سورة|ما\s+هي\s+أطول\s+سورة|اطول\s+سورة/i, "سورة البقرة"],
+      [/أقصر\s+سورة|اقصر\s+سورة/i, "سورة الكوثر"],
+      [/عدد\s+سور\s+القرآن|كم\s+سورة/i, "سور القرآن"],
+      [/أركان\s+الإسلام/i, "أركان الإسلام"],
+      [/أركان\s+الإيمان/i, "أركان الإيمان"]
+    ];
+    for(const [re,rep] of mapQ){ if(re.test(query)){ query=rep; break; } }
+
+    let res=await safeFetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+    if(res){const d=await res.json();if(d.extract&&d.extract.length>40)return{text:d.extract,source:`Wikipedia ${lang}`,url:d.content_urls?.desktop?.page||`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(d.title||query)}`};}
+    res=await safeFetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
+    if(res){const d=await res.json();const first=d.query?.search?.[0]?.title;if(first){res=await safeFetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(first)}`);if(res){const dd=await res.json();if(dd.extract)return{text:dd.extract,source:`Wikipedia ${lang}`,url:dd.content_urls?.desktop?.page||`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(first)}`};}}}
   }catch{}
   return null;
 }
@@ -851,38 +990,109 @@ async function searchUltraSources(q){
   if(!found.length)return null;
   return{text:found.map(s=>"【"+s.name+"】 "+s.text).join("\n\n"),source:"👑 Ultra: "+found.map(s=>s.name).join(" + ")};
 }
-async function searchAllSources(q,preferredLang){
-  // مصادر عادية فقط - الترجمة لا تعمل تلقائيا
-  // الترجمة تعمل فقط عند اختيارها من قائمة + (askTranslate)
-  if(getCurrentModel()==="pro_ultra"&&isUltra()){
-    const extra=await searchUltraSources(q);
-    if(extra)return extra;
+async function searchAllSources(q, preferredLang){
+  const domain = detectDomain(q);
+  window.__lastDomain = domain;
+
+  // إسلامي / قرآن: ويكيبيديا عربية أولاً + قاعدة محلية (تمت في localReplyFor)
+  if(domain === "islamic"){
+    const r = await searchWikipediaLang(q, "ar");
+    if(r){ r.domainSources = DOMAIN_SOURCES.islamic; return r; }
+    const r2 = await searchWikipediaLang(q, "en");
+    if(r2){ r2.domainSources = DOMAIN_SOURCES.islamic; return r2; }
   }
-  let langs=["ar","en","fr","es","tr","de","id","ur","fa"];
-  if(preferredLang)langs=[preferredLang,...langs.filter(l=>l!==preferredLang)];
+
+  // تقني
+  if(domain === "tech"){
+    const multi = await fetchGemalotMultiSource(q);
+    if(multi) return {text: multi, source: "MDN + DuckDuckGo", domainSources: DOMAIN_SOURCES.tech};
+  }
+
+  // علمي
+  if(domain === "science" && isUltra && isUltra()){
+    const extra = await searchUltraSources(q);
+    if(extra){ extra.domainSources = DOMAIN_SOURCES.science; return extra; }
+  }
+
+  // أدبي / شخصيات
+  if(domain === "literature"){
+    const r = await searchWikipediaLang(q, preferredLang || "ar");
+    if(r){ r.domainSources = DOMAIN_SOURCES.literature; return r; }
+  }
+
+  // عام + Ultra مصادر إضافية
+  if(getCurrentModel()==="pro_ultra" && typeof isUltra==="function" && isUltra()){
+    const extra = await searchUltraSources(q);
+    if(extra){ extra.domainSources = DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general; return extra; }
+  }
+
+  let langs = ["ar","en","fr","es","tr","de","id","ur","fa"];
+  if(preferredLang) langs = [preferredLang, ...langs.filter(l=>l!==preferredLang)];
   for(let l of langs){
-    const r=await searchWikipediaLang(q,l);
-    if(r)return r;
+    const r = await searchWikipediaLang(q, l);
+    if(r){
+      r.domainSources = DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general;
+      return r;
+    }
   }
+
+  // DuckDuckGo كاحتياطي
+  try{
+    const r = await safeFetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1");
+    if(r){
+      const d = await r.json();
+      if(d.AbstractText && d.AbstractText.length > 40){
+        return {
+          text: d.AbstractText,
+          source: "DuckDuckGo",
+          url: d.AbstractURL || "https://duckduckgo.com/?q="+encodeURIComponent(q),
+          domainSources: DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general
+        };
+      }
+    }
+  }catch(e){}
+
   return null;
 }
+
 const chatKnowledge=[
-{roots:["كيف يمكنك مساعدتك","مرحبا","السلام عليكم","أهلا"],reply:"وعليكم السلام! أنا Gemalot مساعدك الذكي Alislamiah-AI، جاهز لإجابتك."},
-{roots:["نواقض الوضوء"],reply:"نواقض الوضوء: الخارج من السبيلين، زوال العقل، مس الفرج بشهوة، أكل لحم الإبل، وغيرها."},
-{roots:["أحكام الصيام","الصيام"],reply:"الصيام ركن من أركان الإسلام، شروطه الإسلام والبلوغ والعقل والإقامة والصحة."},
-{roots:["أحكام سجود السهو"],reply:"سجود السهو مشروع لجبر ما حصل في الصلاة من زيادة أو نقص."},
-{roots:["الوقت","أهمية الوقت","تعبير عن الوقت"],reply:"يعد الوقت من أثمن النعم التي يمتلكها الإنسان، فهو أساس النجاح والتقدم في الحياة."},
-{roots:["الوطن","حب الوطن","تعبير عن الوطن"],reply:"الوطن ليس مجرد أرض نعيش فوقها، بل هو تاريخنا وذكرياتنا وهويتنا التي نفخر بها بين الأمم."},
-{roots:["Alislamiah AI","ماهي Alislamiah AI","شبكة الإسلامية"],reply:"Alislamiah AI هو محرك البحث الذكي المطور بواسطة شبكة Alislamiah."},
-{roots:["Gemalot","Gemalot AI","جيمايلوت","من أنت","من انت"],reply:"Gemalot هو مساعدك الذكي الذاتي، تم تطويري بواسطة شبكة Alislamiah لخدمتك وإجابة استفساراتك."},
-{roots:["من الذي صنعك","من هو مطورك","من طورك","من صنعك"],reply:"أنا نموذج ذكاء اصطناعي نصي تم تطويري بواسطة شبكة Alislamiah.\nمطوري هو المدير العام لشبكة الإسلامية الرقمية (The General Director of Alislamiah Digital Network)."},
-{roots:["إلى اللقاء","مع السلامة","باي","وداعاً"],reply:"في أمان الله ورعايته! أتمنى أن أكون قد أفدتك، وتسعدني عودتك دائماً."}
+{roots:["كيف يمكنك مساعدتك","مرحبا","السلام عليكم","أهلا","مرحباً","هلا"],reply:"وعليكم السلام ورحمة الله وبركاته! أنا Gemalot مساعدك الذكي من شبكة Alislamiah، جاهز لإجابتك."},
+{roots:["نواقض الوضوء"],reply:"نواقض الوضوء: الخارج من السبيلين، النوم العميق، زوال العقل، مس الفرج بشهوة، وأكل لحم الإبل عند جمهور العلماء."},
+{roots:["أحكام الصيام","الصيام"],reply:"الصيام ركن من أركان الإسلام، شروط وجوبه: الإسلام، البلوغ، العقل، الإقامة، والقدرة الصحية."},
+{roots:["أحكام سجود السهو"],reply:"سجود السهو مشروع لجبر ما حصل في الصلاة من زيادة أو نقص أو شك."},
+{roots:["أطول سورة","اطول سورة","أطول سوره","اطول سوره"],reply:"أطول سورة في القرآن الكريم هي سورة البقرة، وعدد آياتها 286 آية، وهي السورة الثانية في ترتيب المصحف."},
+{roots:["أقصر سورة","اقصر سورة","أقصر سوره"],reply:"أقصر سورة في القرآن الكريم هي سورة الكوثر، وعدد آياتها 3 آيات."},
+{roots:["عدد سور القرآن","كم سورة في القرآن"],reply:"عدد سور القرآن الكريم 114 سورة."},
+{roots:["عدد آيات القرآن","كم آية في القرآن"],reply:"عدد آيات القرآن الكريم 6236 آية على المشهور عند حفص عن عاصم."},
+{roots:["أول سورة نزلت","اول ما نزل"],reply:"أول ما نزل من القرآن هو أوائل سورة العلق: «اقرأ باسم ربك الذي خلق»."},
+{roots:["آخر سورة نزلت","اخر ما نزل"],reply:"من آخر ما نزل سورة النصر، وقيل آيات من سورة البقرة مثل آية الربا."},
+{roots:["أركان الإسلام"],reply:"أركان الإسلام خمسة: الشهادتان، إقامة الصلاة، إيتاء الزكاة، صوم رمضان، وحج البيت لمن استطاع إليه سبيلاً."},
+{roots:["أركان الإيمان"],reply:"أركان الإيمان ستة: الإيمان بالله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر خيره وشره."},
+{roots:["الوقت","أهمية الوقت","تعبير عن الوقت"],reply:"يعد الوقت من أثمن النعم، فهو أساس النجاح والعمل الصالح."},
+{roots:["الوطن","حب الوطن","تعبير عن الوطن"],reply:"الوطن ليس مجرد أرض، بل هو التاريخ والهوية والانتماء."},
+{roots:["Alislamiah AI","ماهي Alislamiah AI","شبكة الإسلامية"],reply:"Alislamiah AI محرك بحث وشبكة رقمية طورتها Alislamiah، وتشمل Gemalot وMidad ومنصات أخرى."},
+{roots:["Gemalot","Gemalot AI","جيمايلوت","من أنت","من انت"],reply:"أنا Gemalot، مساعدك الذكي من شبكة Alislamiah. أساعد في الأسئلة الشرعية، البحث، الرياضيات، النصوص، والمزيد."},
+{roots:["من الذي صنعك","من هو مطورك","من طورك","من صنعك"],reply:"تم تطويري ضمن شبكة Alislamiah الرقمية. المطور هو المدير العام لشبكة الإسلامية الرقمية (The General Director of Alislamiah Digital Network)."},
+{roots:["إلى اللقاء","مع السلامة","باي","وداعاً","وداعا"],reply:"في أمان الله ورعايته! تسعدني عودتك دائماً."},
+{roots:["كيف أدير وقتي","إدارة الوقت","تنظيم الوقت"],reply:"لإدارة الوقت: 1) حدد أولوياتك (مهم وعاجل أولاً). 2) قسّم المهام الكبيرة. 3) استخدم تقنية بومودورو (25 دقيقة عمل + 5 راحة). 4) قلل المشتتات. 5) راجع يومك مساءً."},
+{roots:["كيف أذاكر","طريقة المذاكرة","تحفيز للدراسة"],reply:"للمذاكرة الفعّالة: افهم ثم احفظ، علّم غيرك ما تعلمته، حل تمارين، خذ فترات راحة قصيرة، ونم جيداً. لا تذاكر وأنت متعب."},
+{roots:["ضغط العمل","توتر","قلق"],reply:"عند التوتر: تنفس ببطء (4 ثوانٍ شهيق، 4 حبس، 4 زفير)، اكتب ما يقلقك، جزّئ المشكلة، واطلب مساعدة إن لزم. الرياضة والنوم المنتظم يخففان التوتر."},
+{roots:["سيرة ذاتية","اكتب CV","Curriculum Vitae"],reply:"هيكل CV مقترح:\n1) بيانات التواصل\n2) ملخص مهني قصير\n3) الخبرات (الأحدث أولاً)\n4) التعليم\n5) المهارات\n6) اللغات/الشهادات\nاجعله صفحة واحدة أو اثنتين، وخصصه للوظيفة المطلوبة."},
+{roots:["عرض تقديمي","سلايد","slides"],reply:"خطة عرض تقديمي:\n1) شريحة عنوان\n2) المشكلة/الهدف\n3) النقاط الرئيسية (3–5)\n4) أدلة أو أمثلة\n5) الحل أو التوصية\n6) خاتمة ودعوة للفعل\nيمكنك فتح Midad-Power-slides لإنشاء الشرائح."}
+
 ];
 function localReplyFor(lower){
+  // مطابقة أدق: نفضّل الجذور الأطول أولاً لتجنب تطابقات خاطئة
+  const scored=[];
   for(const item of chatKnowledge){
     for(const root of item.roots){
-      if(lower.includes(root.toLowerCase())||root.toLowerCase().includes(lower.trim()))return item.reply;
+      const r=root.toLowerCase();
+      if(lower.includes(r)) scored.push({len:r.length, reply:item.reply, root:r});
     }
+  }
+  if(scored.length){
+    scored.sort((a,b)=>b.len-a.len);
+    return scored[0].reply;
   }
   return null;
 }
@@ -980,7 +1190,11 @@ async function processMessage(text){triggerFullGlow();
   if(reply&&!isCodingQuery){
     if(replyLang==='fr'&&text.includes("الوضوء"))reply="Les annulations des ablutions: sortie des deux voies, perte de raison, etc.";
     if(replyLang==='en'&&text.includes("الوضوء"))reply="Nullifiers of wudu: excretion, loss of reason, touching private parts with desire, etc.";
-    appendMessage(reply,"ai",true,source);
+    const dom = detectDomain(text);
+    const srcList = (DOMAIN_SOURCES[dom]||DOMAIN_SOURCES.general).map(s=>({name:s.name,url:s.url,icon:s.icon||iconForSource(s.name,s.url)}));
+    // أضف مصدر القاعدة المحلية
+    srcList.unshift({name: source||"Gemalot DB", url: null, icon: null});
+    appendMessage(reply,"ai",true,source,null,srcList);
     if(currentModel==="pro_ultra")saveUltraMemory(text,reply);
     if(lastVoiceInput){speakText(reply);lastVoiceInput=false;}
     return;
@@ -996,15 +1210,20 @@ async function processMessage(text){triggerFullGlow();
       const found=await searchAllSources(text,replyLang);
       if(found){result=found.text;resultSource=found.source;}
     }
-    // مصادر شبكة الإسلامية
+        // مصادر شبكة الإسلامية — فقط للعرض كشعارات، ولا نلوّث نص الإجابة بمحتوى غير ذي صلة
     try{
       const ali=await fetchAlislamiahSource(text);
-      if(ali){
-        window.__lastAlislamiahSources=ali.sources||[];
-        if(!result){result=ali.text;resultSource="شبكة الإسلامية";}
-        else{result=result+"\n\n---\nمن مصادر شبكة الإسلامية:\n"+ali.text;resultSource=(resultSource||"")+" + شبكة الإسلامية";}
+      if(ali && ali.sources && ali.sources.length){
+        window.__lastAlislamiahSources = ali.sources;
+        // نستخدم نصها فقط إذا كان السؤال عن الشبكة نفسها ولم نجد إجابة أخرى
+        if(!result && ali.relevantOnly){
+          result = ali.text;
+          resultSource = "شبكة الإسلامية";
+        }
+      } else {
+        window.__lastAlislamiahSources = [];
       }
-    }catch(e){}
+    }catch(e){ window.__lastAlislamiahSources = []; }
 
     if(!result&&(currentModel==="pro"||currentModel==="pro_plus"||currentModel==="pro_gold"||currentModel==="pro_extra"||currentModel==="pro_ultra")){
       try{
@@ -1020,23 +1239,39 @@ async function processMessage(text){triggerFullGlow();
   }catch(e){}
   removeLoading(t.searching);
   if(!result){result=t.noAnswer;resultSource="Gemalot";}
-  if(currentModel==="pro_ultra"&&isUltra()){
-    const mem=ultraMemory();
-    if(mem.length)result+="\n\n👑 من ذاكرتي عنك: سبق وسألتني عن «"+mem[mem.length-1]+"».";
-  }
+  // الذاكرة تُحفظ في الخلفية فقط ولا تُلصق داخل نص الإجابة
   
-  // بناء قائمة مصادر متعددة أنيقة
-  let sourcesList=[];
+      // بناء قائمة مصادر حسب المجال مع أيقونات حقيقية
+  let sourcesList = [];
+  const domain = window.__lastDomain || detectDomain(text);
+  const domainList = (DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general).slice(0, 6);
+
+  // المصدر الفعلي الذي أتى منه النص
   if(resultSource){
     String(resultSource).split(/\s*\+\s*|\s*,\s*/).forEach(p=>{
-      p=p.trim();if(!p)return;
-      sourcesList.push({name:p,url:guessSourceUrl(p)});
+      p = p.trim(); if(!p) return;
+      const url = guessSourceUrl(p);
+      sourcesList.push({name: p, url: url, icon: iconForSource(p, url)});
     });
   }
-  if(window.__lastAlislamiahSources&&window.__lastAlislamiahSources.length){
-    window.__lastAlislamiahSources.forEach(s=>{if(!sourcesList.find(x=>x.url===s.url))sourcesList.push(s);});
+
+  // أضف مصادر المجال (بدون تكرار)
+  domainList.forEach(s=>{
+    if(!sourcesList.find(x => (x.url && s.url && x.url === s.url) || x.name === s.name)){
+      sourcesList.push({name: s.name, url: s.url, icon: s.icon || iconForSource(s.name, s.url)});
+    }
+  });
+
+  // مصادر Alislamiah فقط عند المجال المناسب
+  if(domain === "alislamiah" && window.__lastAlislamiahSources && window.__lastAlislamiahSources.length){
+    window.__lastAlislamiahSources.forEach(s=>{
+      if(!sourcesList.find(x => x.url === s.url))
+        sourcesList.push({name: s.name, url: s.url, icon: s.icon || iconForSource(s.name, s.url)});
+    });
   }
-  appendMessage(result,"ai",true,resultSource,null,sourcesList);
+
+  appendMessage(result, "ai", true, resultSource, null, sourcesList);
+
 
   if(currentModel==="pro_ultra")saveUltraMemory(text,result);
   if(lastVoiceInput){speakText(result);lastVoiceInput=false;}
