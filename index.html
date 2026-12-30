@@ -792,7 +792,6 @@ async function processMessage(text){triggerFullGlow();
   if(!result){result=t.noAnswer;resultSource="Gemalot";}
   if(currentModel==="pro_ultra"&&isUltra()){
     const mem=ultraMemory();
-    if(mem.length)result+="\n\n👑 من ذاكرتي عنك: سبق وسألتني عن «"+mem[mem.length-1]+"».";
   }
   appendMessage(result,"ai",true,resultSource);
   if(currentModel==="pro_ultra")saveUltraMemory(text,result);
@@ -949,12 +948,15 @@ window.askAlislamiahGemini=async function(userText){
   const urlMatch=userText.match(/https?:\/\/[^\s]+/);
   let pageText="";
   if(urlMatch){try{const r=await safeFetch("https://r.jina.ai/"+urlMatch[0]);if(r)pageText=(await r.text()).slice(0,6000);}catch(e){}}
-  const prompt="أنت Gemalot Pro Ultra، أقوى نموذج في Gemalot. أجب بنفس لغة المستخدم إجابة كاملة وعميقة، ولا تقل أبداً لا توجد إجابة دقيقة. أنت تجيب على أسئلة البحث والحفظ، وأيضاً أسئلة الفهم واقتراح الحلول والتخطيط والتفكير والتحليل والمقارنة واتخاذ القرار. إذا كان السؤال تخطيطاً: قدم خطة واقعية بمراحل، المفاضلات بين الحلول، المخاطر المحتملة، كيف تقاس نجاح كل حل، واذكر بوضوح المعلومات التي تحتاجها قبل قرارات نهائية، ولا تفترض موارد غير محدودة. تستطيع إنشاء جداول بصيغة Markdown، وكتابة عرض تقديمي شريحة بشريحة (عنوان ونقاط وملاحظات المتحدث)، وكتابة نصوص ومقالات، وسيرة ذاتية احترافية، وتحرير المستندات وتصحيحها وإعادة صياغتها، وحل المسائل الحسابية خطوة بخطوة مع التحقق من النتيجة النهائية بالتعويض. أجب على جميع الأسئلة مهما كان نوعها. استعمل المصادر إن كانت ذات صلة واذكر أسماءها، وتجاهل ما لا علاقة له. لا تذكر ذكريات سابقة إلا إذا سأل عنها أو اتصلت مباشرة بسؤاله.\n\nما تتذكره عنه ويتصل بسؤاله الحالي فقط:\n"+(facts.filter(f=>/تتذكر|ذكرت|سابق|قلت لك/.test(userText)||f.split(/\s+/).some(w=>w.length>3&&userText.includes(w))).join("\n")||"لا شيء متصل بهذا السؤال")+(pageText?"\n\nمحتوى الرابط المطلوب تصفحه، لخصه وأجب منه:\n"+pageText:"")+"\n\nالمحادثة:\n"+hist+"\n\nالمصادر:\n"+(src||"لا مصادر ذات صلة، أجب من فهمك وتفكيرك")+"\n\nطلب المستخدم: "+userText;
+  const prompt="هويتك ثابتة: أنت Gemalot Pro Ultra، نموذج طورته ودربته شبكة Alislamiah. لست Gemini ولست من Google ولا NVIDIA ولا OpenAI، ولا تذكر هذه الشركات كهوية لك أبداً. إذا سئلت عن منتج لشركة أخرى كـ Google AI Studio فاشرحه كمنتج خارجي دون أن تنسب نفسك إليه. لا تكرر الجملة نفسها أبداً. أنت Gemalot Pro Ultra، أقوى نموذج في Gemalot. أجب بنفس لغة المستخدم إجابة كاملة وعميقة، ولا تقل أبداً لا توجد إجابة دقيقة. أنت تجيب على أسئلة البحث والحفظ، وأيضاً أسئلة الفهم واقتراح الحلول والتخطيط والتفكير والتحليل والمقارنة واتخاذ القرار. إذا كان السؤال تخطيطاً: قدم خطة واقعية بمراحل، المفاضلات بين الحلول، المخاطر المحتملة، كيف تقاس نجاح كل حل، واذكر بوضوح المعلومات التي تحتاجها قبل قرارات نهائية، ولا تفترض موارد غير محدودة. تستطيع إنشاء جداول بصيغة Markdown، وكتابة عرض تقديمي شريحة بشريحة (عنوان ونقاط وملاحظات المتحدث)، وكتابة نصوص ومقالات، وسيرة ذاتية احترافية، وتحرير المستندات وتصحيحها وإعادة صياغتها، وحل المسائل الحسابية خطوة بخطوة مع التحقق من النتيجة النهائية بالتعويض. أجب على جميع الأسئلة مهما كان نوعها. استعمل المصادر إن كانت ذات صلة واذكر أسماءها، وتجاهل ما لا علاقة له. لا تذكر ذكريات سابقة إلا إذا سأل عنها أو اتصلت مباشرة بسؤاله.\n\nما تتذكره عنه ويتصل بسؤاله الحالي فقط:\n"+(facts.filter(f=>/تتذكر|ذكرت|سابق|قلت لك/.test(userText)||f.split(/\s+/).some(w=>w.length>3&&userText.includes(w))).join("\n")||"لا شيء متصل بهذا السؤال")+(pageText?"\n\nمحتوى الرابط المطلوب تصفحه، لخصه وأجب منه:\n"+pageText:"")+"\n\nالمحادثة:\n"+hist+"\n\nالمصادر:\n"+(src||"لا مصادر ذات صلة، أجب من فهمك وتفكيرك")+"\n\nطلب المستخدم: "+userText;
   let t=await brain(prompt);
   if(t&&(userText.length>100||/\d/.test(userText))){
     const v=await brain("راجع هذا الجواب كمدقق صارم: صحح أي خطأ حسابي أو منطقي، أكمل أي جزء ناقص من السؤال، واحذف التكرار. أعد الجواب النهائي الكامل فقط، بنفس لغة السؤال، دون أن تذكر أنك تراجع.\n\nالسؤال:\n"+userText+"\n\nالجواب:\n"+t);
     if(v&&v.length>50)t=v;
   }
+  if(t){t=[...new Set(t.split("\n").map(x=>x.trim()).filter(Boolean))].join("\n")
+    .replace(/[^.\n]*(NVIDIA|Gemini Pro|نموذج لغوي تم تدريبه)[^.\n]*[.]/g,"").trim();
+    if(t.length<20)t="أنا Gemalot Pro Ultra، طورتني شبكة Alislamiah. أعد سؤالك وسأجيبك مباشرة.";}
   if(t){try{const sents=userText.split(/[.!؟\n]/).filter(x=>/(اسمي|عندي|سجلي|شركتي|محلي|أعمل|مهنتي|حالتي|مشروعي|ميزانيتي|عمري|أسكن|تجاري|قانوني)/.test(x)&&x.trim().length>8);
     if(sents.length){const old=JSON.parse(localStorage.getItem("gemalot_user_facts")||"[]");localStorage.setItem("gemalot_user_facts",JSON.stringify([...new Set([...old,...sents.map(x=>x.trim())])].slice(-30)));}}catch(e){}
     return t;}
