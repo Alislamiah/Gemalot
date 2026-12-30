@@ -157,7 +157,7 @@ body{background:#0b0f19;color:#fff;font-family:Arial,sans-serif;min-height:100vh
 <div style="flex:1;text-align:right"><div style="font-weight:700;font-size:15px;color:#111">Gemalot Pro Extra 🔒</div><div style="font-size:12px;color:#6b7280;margin-top:4px">100 رسالة + حزمة كاملة + Gemini - اشتراك</div></div>
 </div>
 <div class="model-opt" data-model="locked" style="padding:16px 14px;border-radius:16px;cursor:pointer;opacity:0.85">
-<div style="flex:1;text-align:right"><div style="font-weight:700;font-size:15px;color:#111">👑 Gemalot Pro Ultra 🔒</div><div style="font-size:12px;color:#6b7280;margin-top:4px">120 رسالة + مصادر أكثر + ذاكرة محادثات + إعلانات وإشعارات - اشتراك</div></div>
+<div style="flex:1;text-align:right"><div style="font-weight:700;font-size:15px;color:#111">👑 Gemalot Pro Ultra 🔒</div><div style="font-size:12px;color:#6b7280;margin-top:4px">200 رسالة + مصادر أكثر + ذاكرة محادثات + إعلانات وإشعارات - اشتراك</div></div>
 </div>
 </div>
 <div class="sidebar" id="sidebar">
@@ -204,7 +204,7 @@ body{background:#0b0f19;color:#fff;font-family:Arial,sans-serif;min-height:100vh
 <div id="fullGlow" class="full-glow"></div>
 <div id="editModal" class="edit-modal"><div class="edit-box"><h3 style="color:#facc15;font-size:14px">محرر احترافي</h3><canvas id="editCanvas"></canvas><div class="edit-tools"><button onclick="applyFilter('grayscale')">أبيض وأسود</button><button onclick="applyFilter('sepia')">Sepia</button><button onclick="applyFilter('invert')">عكسي</button><button onclick="applyFilter('bright')">تفتيح</button><button onclick="rotateCanvas(90)">دوران</button><button onclick="addTextOverlay()">نص</button><button onclick="downloadCanvas()">تحميل</button><button onclick="closeEditor()">إغلاق</button></div></div></div>
 <script>
-const planLimits={normal:200, pro:15, alislamiah:100, pro_plus:25, pro_gold:50, pro_extra:100, pro_ultra:120};
+const planLimits={normal:200, pro:15, alislamiah:100, pro_plus:25, pro_gold:50, pro_extra:100, pro_ultra:200};
 // ===== Alislamiah AI / Gemini =====
 const GEMINI_API_KEY = "";
 const GEMINI_MODELS = ["gemini-2.5-flash","gemini-3.8-flash","gemini-3.0-flash","gemini-2.5-pro","gemini-flash-latest","gemini-1.5-flash","gemini-pro"];
@@ -223,8 +223,8 @@ async function geminiCall(body,models){
   throw lastError||new Error("تعذر الاتصال بـ Gemini");
 }
 async function askAlislamiahGemini(userText){
-  const systemPrompt="أنت Gemalot من شبكة Alislamiah. أجب بدقة وبنفس لغة المستخدم. لا تختلق أرقاماً أو حقائق. إن لم تكن متأكداً صرّح بذلك. للقرآن والفقه: اعتمد المعرفة الثابتة من الكتاب والسنة دون ابتداع. للمشاكل اليومية والمعقدة: قدّم حلولاً عملية مرتبة خطوات، مع إيجابيات/سلبيات عند الحاجة. للأسئلة العلمية والتقنية: كن دقيقاً واذكر إن كانت المعلومة مبسطة. لا تكتب قائمة مصادر داخل النص.";
-  return geminiCall({contents:[{role:"user",parts:[{text:systemPrompt+"\n\nسؤال المستخدم: "+userText}]}],generationConfig:{temperature:0.4,maxOutputTokens:1536}},GEMINI_MODELS);
+  const systemPrompt = "أنت Gemalot، مساعد ذكي من شبكة Alislamiah. أجب بدقة ووضوح وبنفس لغة المستخدم. قواعد إلزامية: (1) لا تختلق حقائق أو أرقاماً أو أسماء. (2) إذا لم تكن متأكداً صرّح بذلك واقترح ما يمكن التحقق منه. (3) أجب مباشرة على طلب المستخدم دون حشو. (4) للأسئلة الشرعية الثابتة اعتمد المعرفة المعتمدة من الكتاب والسنة. (5) للمسائل العملية قدّم خطوات مرتبة. (6) لا تكتب قائمة مصادر داخل النص. (7) إن طلب جدولاً أو سيرة أو عرضاً فالتزم بالبنية المطلوبة.";
+  return geminiCall({contents:[{role:"user",parts:[{text:systemPrompt+"\n\nسؤال المستخدم: "+userText}]}],generationConfig:{temperature:0.35,maxOutputTokens:2048}},GEMINI_MODELS);
 }
 async function analyzeImageWithGemini(base64DataUrl,userQuestion){
   const pure=(base64DataUrl.split(",")[1]||base64DataUrl);
@@ -853,107 +853,205 @@ async function summarizeUrl(url){
   return null;
 }
 
-function buildMathTable(exprOrData){
-  // يبني جدول HTML بسيط + زر Export to Midad-EBTB
-  let rows=[];
-  if(typeof exprOrData==="string"){
-    try{
-      // مثال: جدول قيم لدالة
-      for(let x=-5;x<=5;x++){
-        let y;
-        try{y=math.evaluate(exprOrData.replace(/x/gi,String(x)));}catch(e){y="—";}
-        rows.push([x,y]);
-      }
-    }catch(e){rows=[["x","f(x)"],[0,"—"]];}
-  }else if(Array.isArray(exprOrData)){
-    rows=exprOrData;
-  }else return null;
-  let html='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:ltr"><thead><tr>';
-  const header=rows[0];
-  if(Array.isArray(header)){
-    // إذا الصف الأول يبدو عناوين
-  }
-  rows.forEach((r,i)=>{
-    html+="<tr>";
-    (Array.isArray(r)?r:[r]).forEach(c=>{
-      const tag=i===0?"th":"td";
-      html+=`<${tag} style="border:1px solid #e5e7eb;padding:6px 8px;text-align:center">${c}</${tag}>`;
-    });
-    html+="</tr>";
+
+/* ===== جداول تفاعلية: حسب طلب المستخدم + تعديل + صفوف/أعمدة ===== */
+function escapeHtml(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+function buildEditableTable(headers, rows, opts){
+  opts = opts || {};
+  const tid = "gt_" + Date.now() + "_" + Math.floor(Math.random()*9999);
+  let h = '<div class="gem-table-wrap" id="'+tid+'" data-tid="'+tid+'">';
+  h += '<div style="overflow-x:auto"><table class="gem-table" style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;min-width:220px">';
+  h += '<thead><tr>';
+  (headers||[]).forEach((c,ci)=>{
+    h += '<th style="border:1px solid #e5e7eb;padding:8px;background:#f9fafb;color:#111;text-align:center" contenteditable="true" data-r="0" data-c="'+ci+'">'+escapeHtml(c)+'</th>';
   });
-  html+="</table></div>";
-  html+=`<button class="export-midad" onclick="exportTableToMidad(this)">Export table to Midad-EBTB</button>`;
-  return html;
+  h += '</tr></thead><tbody>';
+  (rows||[]).forEach((row,ri)=>{
+    h += '<tr>';
+    (headers||[]).forEach((_,ci)=>{
+      const val = Array.isArray(row) ? (row[ci]!=null?row[ci]:"") : "";
+      h += '<td style="border:1px solid #e5e7eb;padding:8px;text-align:center;color:#111" contenteditable="true" data-r="'+(ri+1)+'" data-c="'+ci+'">'+escapeHtml(val)+'</td>';
+    });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="gem-table-toolbar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:flex-start">';
+  h += '<button type="button" class="export-midad" style="margin:0" onclick="gemTableAddRow(\''+tid+'\')">＋ صف</button>';
+  h += '<button type="button" class="export-midad" style="margin:0;background:linear-gradient(90deg,#22c55e,#3b82f6)" onclick="gemTableAddCol(\''+tid+'\')">＋ عمود</button>';
+  h += '<button type="button" class="export-midad" style="margin:0;background:#374151;color:#fff" onclick="gemTableDelRow(\''+tid+'\')">− صف</button>';
+  h += '<button type="button" class="export-midad" style="margin:0;background:#374151;color:#fff" onclick="gemTableDelCol(\''+tid+'\')">− عمود</button>';
+  h += '<button type="button" class="export-midad" style="margin:0" onclick="exportTableToMidad(this)">Export table to Midad-EBTB</button>';
+  h += '</div></div>';
+  return h;
+}
+
+function gemTableAddRow(tid){
+  const wrap=document.getElementById(tid); if(!wrap)return;
+  const table=wrap.querySelector("table"); if(!table)return;
+  const cols=table.querySelectorAll("thead th").length || 1;
+  const tr=document.createElement("tr");
+  for(let i=0;i<cols;i++){
+    const td=document.createElement("td");
+    td.contentEditable="true";
+    td.style.cssText="border:1px solid #e5e7eb;padding:8px;text-align:center;color:#111";
+    td.textContent="";
+    tr.appendChild(td);
+  }
+  table.querySelector("tbody").appendChild(tr);
+}
+
+function gemTableAddCol(tid){
+  const wrap=document.getElementById(tid); if(!wrap)return;
+  const table=wrap.querySelector("table"); if(!table)return;
+  const th=document.createElement("th");
+  th.contentEditable="true";
+  th.style.cssText="border:1px solid #e5e7eb;padding:8px;background:#f9fafb;color:#111;text-align:center";
+  th.textContent="عمود";
+  table.querySelector("thead tr").appendChild(th);
+  table.querySelectorAll("tbody tr").forEach(tr=>{
+    const td=document.createElement("td");
+    td.contentEditable="true";
+    td.style.cssText="border:1px solid #e5e7eb;padding:8px;text-align:center;color:#111";
+    td.textContent="";
+    tr.appendChild(td);
+  });
+}
+
+function gemTableDelRow(tid){
+  const wrap=document.getElementById(tid); if(!wrap)return;
+  const tbody=wrap.querySelector("tbody");
+  if(tbody && tbody.rows.length>1) tbody.deleteRow(-1);
+}
+
+function gemTableDelCol(tid){
+  const wrap=document.getElementById(tid); if(!wrap)return;
+  const table=wrap.querySelector("table"); if(!table)return;
+  const n=table.querySelectorAll("thead th").length;
+  if(n<=1)return;
+  table.querySelector("thead tr").deleteCell(-1);
+  table.querySelectorAll("tbody tr").forEach(tr=>tr.deleteCell(-1));
 }
 
 function exportTableToMidad(btn){
-  const table=btn.parentElement.querySelector("table");
-  if(!table){alert("لا يوجد جدول");return;}
+  const wrap = btn.closest(".gem-table-wrap") || btn.parentElement;
+  const table = wrap && wrap.querySelector("table");
+  if(!table){ alert("لا يوجد جدول"); return; }
   let csv="";
   table.querySelectorAll("tr").forEach(tr=>{
-    const cells=[...tr.querySelectorAll("th,td")].map(td=>`"${(td.textContent||"").replace(/"/g,'""')}"`);
-    csv+=cells.join(",")+"\\n";
+    const cells=[...tr.querySelectorAll("th,td")].map(td=>'"'+String(td.textContent||"").replace(/"/g,'""')+'"');
+    csv += cells.join(",") + "\\n";
   });
   try{
-    localStorage.setItem("midad_ebtb_import",csv);
-    localStorage.setItem("midad_ebtb_import_ts",Date.now().toString());
+    localStorage.setItem("midad_ebtb_import", csv);
+    localStorage.setItem("midad_ebtb_import_ts", Date.now().toString());
   }catch(e){}
   const w=window.open("https://alislamiah.github.io/Midad-EBTB/","_blank");
-  // محاولة تمرير البيانات عبر hash إن أمكن
-  setTimeout(()=>{
-    try{
-      if(w)w.postMessage({type:"midad-ebtb-import",csv},"*");
-    }catch(e){}
-  },800);
-  alert("تم تجهيز الجدول. افتح Midad-EBTB لاستيراد البيانات (محفوظة محلياً أيضاً).");
+  setTimeout(()=>{ try{ if(w) w.postMessage({type:"midad-ebtb-import",csv},"*"); }catch(e){} }, 800);
+  alert("تم تجهيز الجدول. افتح Midad-EBTB لاستيراد البيانات.");
 }
 
-// Eisen.translastor - يجيب الترجمة من الموقع مباشرة (فقط عند اختياره من قائمة +)
-async function fetchFromEisen(text,targetLang){
-  try{
-    let src=detectLang(text);
-    let to=(targetLang||'').toLowerCase()||(src==='ar'?'en':'ar');
-    if(src===to){if(to==='ar')to='en';else if(to==='en')to='ar';else to='en';}
-    const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${to}`;
-    const res=await safeFetch(url);
-    if(res){
-      const data=await res.json();
-      if(data.responseData&&data.responseData.translatedText){
-        let t=data.responseData.translatedText;
-        if(t.includes("PLEASE SELECT")||t.includes("TWO DISTINCT"))return null;
-        if(t.toLowerCase()!==text.toLowerCase()&&t.length>0&&t.length<1000){
-          return{text:t,source:`Eisen.translastor (${src}→${to}) - https://Alislamiah.github.io/Eisen.translastor/`};
-        }
+/* تحليل طلب المستخدم وبناء جدول بيانات (مواعيد، قوائم، إلخ) */
+function parseUserTableRequest(text){
+  const t = (text||"").trim();
+  const lower = t.toLowerCase();
+
+  // جدول رياضي صريح فقط
+  if(/(دالة|قيم\s*x|f\s*\(|معادلة)/i.test(t) && /جدول/.test(t)){
+    let expr = t.replace(/جدول|دالة|قيم|لـ|ل|من|إلى|رياضي/gi," ").trim() || "x*x";
+    expr = expr.replace(/[^0-9xX+\-*/^().=\s]/g," ").trim() || "x*x";
+    const rows=[];
+    for(let x=-5;x<=5;x++){
+      let y="—";
+      try{ y = math.evaluate(String(expr).replace(/x/gi, String(x))); }catch(e){}
+      rows.push([x, y]);
+    }
+    return {headers:["x","f(x)"], rows, kind:"math"};
+  }
+
+  // مواعيد / قطارات / رحلات
+  if(/قطار|محطة|موعد|ميعاد|رحلة|طيران|حافلة|باص|وقت\s*ال/.test(t) || (/جدول/.test(t) && /\d{1,2}\s*[:：]\s*\d{2}/.test(t))){
+    const headers = ["الرقم", "المحطة / الوجهة", "الوقت"];
+    const rows = [];
+    const timeRe = /(\d{1,2})\s*[:：]\s*(\d{2})/g;
+    const times = [];
+    let m;
+    while((m = timeRe.exec(t))){ times.push(m[1].padStart(2,"0")+":"+m[2]); }
+
+    let pairs = [];
+    // محطة [الاسم] [الوقت]
+    const pairRe2 = /محطة\s+([^\d]{2,40}?)\s+(\d{1,2}\s*[:：]\s*\d{2})/gi;
+    let pm;
+    while((pm = pairRe2.exec(t))){
+      const name = pm[1].replace(/القطار|و|في|إلى|من|^ال/gi,"").trim();
+      const time = pm[2].replace("：",":").replace(/\s/g,"");
+      if(name) pairs.push({name, time});
+    }
+    if(!pairs.length){
+      const pairRe = /(?:محطة\s*)?([^0-9:\n]{2,40}?)\s*(?:الوقت|الساعة|في)?\s*(\d{1,2}\s*[:：]\s*\d{2})/gi;
+      while((pm = pairRe.exec(t))){
+        const name = pm[1].replace(/القطار|محطة|و|في|إلى|من/gi,"").trim();
+        const time = pm[2].replace("：",":").replace(/\s/g,"");
+        if(name && name.length>=2) pairs.push({name, time});
       }
     }
-  }catch{}
+
+    if(pairs.length){
+      pairs.forEach((p,i)=> rows.push([String(i+1), p.name || ("محطة "+(i+1)), p.time]));
+    } else if(times.length){
+      const nameBits = t
+        .replace(/أريد|اريد|جدول|فيه|وقت|القطار|القطارات|و|في|من|إلى|على/gi," ")
+        .replace(/\d{1,2}\s*[:：]\s*\d{2}/g," ")
+        .replace(/\d+/g," ")
+        .replace(/[\\.،,]/g," ")
+        .split(/\s+/)
+        .map(x=>x.trim())
+        .filter(x=>x.length>=2 && !/^(محطة|قطار|الوقت|الساعة)$/i.test(x));
+      const names=[];
+      let buf=[];
+      nameBits.forEach(w=>{
+        if(/^(و|في|من|إلى)$/i.test(w)){ if(buf.length){names.push(buf.join(" "));buf=[];} }
+        else buf.push(w);
+      });
+      if(buf.length) names.push(buf.join(" "));
+      times.forEach((tm,i)=>{
+        rows.push([String(i+1), names[i] || ("محطة "+(i+1)), tm]);
+      });
+    } else {
+      rows.push(["1", "محطة 1", "08:00"]);
+      rows.push(["2", "محطة 2", "12:00"]);
+    }
+    return {headers, rows, kind:"schedule"};
+  }
+
+  if(/جدول/.test(t)){
+    if(/\d{1,2}\s*[:：]\s*\d{2}/.test(t)){
+      return parseUserTableRequest(t + " قطار");
+    }
+    return {
+      headers: ["العمود 1", "العمود 2", "العمود 3"],
+      rows: [["", "", ""], ["", "", ""], ["", "", ""]],
+      kind: "blank"
+    };
+  }
   return null;
 }
-// ===== دوال البرمجة اللي أضفتها - MDN + DuckDuckGo =====
-async function fetchGemalotMultiSource(userQuery){
-  const proxyUrl="https://api.allorigins.win/get?url=";
-  const sources=[
-    {type:"mdn",url:`https://developer.mozilla.org/api/v1/search?q=${encodeURIComponent(userQuery)}`},
-    {type:"duckduckgo",url:`https://api.duckduckgo.com/?q=${encodeURIComponent(userQuery+" programming code")}&format=json`}
-  ];
-  try{
-    for(let source of sources){
-      try{
-        let response=await fetch(proxyUrl+encodeURIComponent(source.url));
-        let wrapper=await response.json();
-        if(wrapper.contents){
-          let data=JSON.parse(wrapper.contents);
-          if(source.type==="mdn"&&data.documents&&data.documents.length>0){
-            let doc=data.documents[0];
-            return `📚 **من التوثيق التقني (MDN):**\n\n**${doc.title}**\n${doc.summary}\n\n🔗 [رابط التوثيق](https://developer.mozilla.org${doc.mdn_url})`;
-          }
-          if(data.AbstractText)return `📖 **من المعرفة العامة والتقنية:**\n\n${data.AbstractText}`;
-        }
-      }catch(e){continue;}
-    }
-    return null;
-  }catch(error){return null;}
+
+function buildMathTable(exprOrData){
+  // توافق خلفي: إن مُرّر مصفوفة أو تعبير
+  if(Array.isArray(exprOrData)){
+    const headers = exprOrData[0] || ["A","B"];
+    const rows = exprOrData.slice(1);
+    return buildEditableTable(headers, rows);
+  }
+  const parsed = parseUserTableRequest("جدول دالة "+(exprOrData||"x*x"));
+  return buildEditableTable(parsed.headers, parsed.rows);
 }
+
 async function searchWikipediaLang(q,lang){
   try{
     // تنظيف بسيط وتحسين الاستعلام للأسئلة العربية الشائعة
@@ -1077,25 +1175,116 @@ const chatKnowledge=[
 {roots:["كيف أدير وقتي","إدارة الوقت","تنظيم الوقت"],reply:"لإدارة الوقت: 1) حدد أولوياتك (مهم وعاجل أولاً). 2) قسّم المهام الكبيرة. 3) استخدم تقنية بومودورو (25 دقيقة عمل + 5 راحة). 4) قلل المشتتات. 5) راجع يومك مساءً."},
 {roots:["كيف أذاكر","طريقة المذاكرة","تحفيز للدراسة"],reply:"للمذاكرة الفعّالة: افهم ثم احفظ، علّم غيرك ما تعلمته، حل تمارين، خذ فترات راحة قصيرة، ونم جيداً. لا تذاكر وأنت متعب."},
 {roots:["ضغط العمل","توتر","قلق"],reply:"عند التوتر: تنفس ببطء (4 ثوانٍ شهيق، 4 حبس، 4 زفير)، اكتب ما يقلقك، جزّئ المشكلة، واطلب مساعدة إن لزم. الرياضة والنوم المنتظم يخففان التوتر."},
-{roots:["سيرة ذاتية","اكتب CV","Curriculum Vitae"],reply:"هيكل CV مقترح:\n1) بيانات التواصل\n2) ملخص مهني قصير\n3) الخبرات (الأحدث أولاً)\n4) التعليم\n5) المهارات\n6) اللغات/الشهادات\nاجعله صفحة واحدة أو اثنتين، وخصصه للوظيفة المطلوبة."},
-{roots:["عرض تقديمي","سلايد","slides"],reply:"خطة عرض تقديمي:\n1) شريحة عنوان\n2) المشكلة/الهدف\n3) النقاط الرئيسية (3–5)\n4) أدلة أو أمثلة\n5) الحل أو التوصية\n6) خاتمة ودعوة للفعل\nيمكنك فتح Midad-Power-slides لإنشاء الشرائح."}
 
 ];
 function localReplyFor(lower){
-  // مطابقة أدق: نفضّل الجذور الأطول أولاً لتجنب تطابقات خاطئة
+  // القاعدة المحلية فقط لحقائق قصيرة ثابتة — وليست بديلاً عن الفهم العام
+  if(/سيرة\s*ذاتية|cv|عرض\s*تقديمي|سلايد|slides|اكتب\s+(نص|مقال|تعبير)|جدول|قطار|محطة/i.test(lower)) return null;
   const scored=[];
   for(const item of chatKnowledge){
     for(const root of item.roots){
       const r=root.toLowerCase();
-      if(lower.includes(r)) scored.push({len:r.length, reply:item.reply, root:r});
+      // تطابق قوي فقط: الجذر موجود كاملاً وطوله كافٍ
+      if(r.length >= 4 && lower.includes(r)) scored.push({len:r.length, reply:item.reply, root:r});
     }
   }
   if(scored.length){
     scored.sort((a,b)=>b.len-a.len);
-    return scored[0].reply;
+    // لا نقبل تطابقات ضعيفة جداً على تحيات قصيرة إلا للتحية
+    const best = scored[0];
+    if(best.len < 6 && !/سلام|مرحبا|أهلا|هلا|وداع|باي/.test(best.root)) return null;
+    return best.reply;
   }
   return null;
 }
+
+/* ===== مولدات ديناميكية: سيرة / عرض / نصوص ===== */
+function extractField(text, labels){
+  for(const lab of labels){
+    const re = new RegExp(lab + "\\s*[:：\\-]?\\s*([^\\n،,]{2,80})", "i");
+    const m = text.match(re);
+    if(m) return m[1].trim();
+  }
+  return "";
+}
+function buildCVHtml(userText){
+  const name = extractField(userText, ["الاسم","اسمي","name"]) || "الاسم الكامل";
+  const job = extractField(userText, ["الوظيفة","المسمى","job","title","منصب"]) || "المسمى الوظيفي";
+  const email = extractField(userText, ["البريد","email","إيميل"]) || "email@example.com";
+  const phone = extractField(userText, ["الهاتف","جوال","هاتف","phone"]) || "05xxxxxxxx";
+  const city = extractField(userText, ["المدينة","مدينة","city"]) || "المدينة";
+  let summary = extractField(userText, ["ملخص","نبذة","summary","عنّي","عني"]) || "محترف طموح أسعى لتقديم قيمة مضافة، مع خبرة عملية وقدرة على التعلم والعمل ضمن فريق.";
+  const skills = extractField(userText, ["مهارات","skills"]) || "التواصل، العمل الجماعي، حل المشكلات، التنظيم";
+  const education = extractField(userText, ["تعليم","شهادة","university","كلية"]) || "الشهادة / الجامعة — السنة";
+  const experience = extractField(userText, ["خبرة","خبرات","experience","عمل"]) || "المسمى — الجهة — من ... إلى ...\n• إنجاز رئيسي";
+  let extra = userText.replace(/سيرة|ذاتية|CV|اكتب|أنشئ|cv/gi," ").trim();
+  if(extra.length > 40 && !extractField(userText, ["ملخص","نبذة","summary"])) summary = extra.slice(0, 280);
+  return '<div class="gem-doc" contenteditable="true" style="background:#fff;color:#111;border-radius:14px;padding:16px;direction:rtl;line-height:1.7;font-size:13px">'
+    + '<div style="border-bottom:2px solid #f97316;padding-bottom:10px;margin-bottom:12px">'
+    + '<div style="font-size:20px;font-weight:900">' + escapeHtml(name) + '</div>'
+    + '<div style="color:#f97316;font-weight:700">' + escapeHtml(job) + '</div>'
+    + '<div style="font-size:12px;color:#6b7280;margin-top:4px">' + escapeHtml(phone) + ' · ' + escapeHtml(email) + ' · ' + escapeHtml(city) + '</div></div>'
+    + '<div style="margin-bottom:12px"><b style="color:#f97316">الملخص المهني</b><div>' + escapeHtml(summary) + '</div></div>'
+    + '<div style="margin-bottom:12px"><b style="color:#f97316">الخبرات</b><div style="white-space:pre-wrap">' + escapeHtml(experience) + '</div></div>'
+    + '<div style="margin-bottom:12px"><b style="color:#f97316">التعليم</b><div>' + escapeHtml(education) + '</div></div>'
+    + '<div style="margin-bottom:12px"><b style="color:#f97316">المهارات</b><div>' + escapeHtml(skills) + '</div></div>'
+    + '<div style="margin-bottom:8px"><b style="color:#f97316">اللغات / الشهادات</b><div>العربية (أم)، الإنجليزية (جيد) — أضف شهاداتك هنا</div></div>'
+    + '<p style="font-size:11px;color:#9ca3af;margin-top:8px">عدّل أي خانة مباشرة ثم انسخ أو افتح في Midad-Docs.</p></div>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+    + '<button type="button" class="export-midad" style="margin:0" onclick="exportDocToMidad(this)">فتح في Midad-Docs</button>'
+    + '<button type="button" class="export-midad" style="margin:0;background:#374151;color:#fff" onclick="copyDocText(this)">نسخ النص</button></div>';
+}
+function buildPresentationHtml(userText){
+  let topic = userText.replace(/عرض\s*تقديمي|سلايدات|سلايد|slides|presentation|أنشئ|اكتب|عمل|عن/gi," ").replace(/\s+/g," ").trim();
+  if(!topic || topic.length < 3) topic = "موضوع العرض";
+  const slides = [
+    {t:"العنوان", b: topic + "\nاسم المقدّم · التاريخ"},
+    {t:"المقدمة / الهدف", b: "لماذا هذا الموضوع مهم؟\nما الذي سيخرج به المستمع؟"},
+    {t:"النقطة 1", b: "فكرة رئيسية\n• تفصيل\n• مثال"},
+    {t:"النقطة 2", b: "فكرة رئيسية\n• تفصيل\n• مثال"},
+    {t:"النقطة 3", b: "فكرة رئيسية\n• تفصيل\n• مثال"},
+    {t:"الخلاصة والتوصيات", b: "ملخص سريع\nخطوات عملية\nدعوة للنقاش"}
+  ];
+  let h = '<div class="gem-slides" style="display:flex;flex-direction:column;gap:10px">';
+  slides.forEach((s,i)=>{
+    h += '<div class="gem-slide" contenteditable="true" style="background:#fff;color:#111;border-radius:14px;padding:14px;border-right:4px solid #f97316;direction:rtl">'
+      + '<div style="font-size:11px;color:#f97316;font-weight:700;margin-bottom:4px">شريحة ' + (i+1) + ' — ' + escapeHtml(s.t) + '</div>'
+      + '<div style="white-space:pre-wrap;font-size:13px;line-height:1.65">' + escapeHtml(s.b) + '</div></div>';
+  });
+  h += '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
+    + '<button type="button" class="export-midad" style="margin:0" onclick="window.open(\'https://alislamiah.github.io/Midad-Power-slides/\',\'_blank\')">فتح Midad-Power-slides</button>'
+    + '<button type="button" class="export-midad" style="margin:0;background:#374151;color:#fff" onclick="copyDocText(this)">نسخ كل الشرائح</button></div>'
+    + '<p style="font-size:11px;color:#9ca3af;margin-top:6px">عدّل الشرائح مباشرة، ثم انقلها إلى Midad-Power-slides.</p>';
+  return h;
+}
+async function generateLongText(userText){
+  const prompt = "اكتب نصاً كاملاً ومفيداً بالعربية حسب الطلب التالي، دون مقدمات زائدة ودون قائمة مصادر:\n" + userText;
+  try{
+    if(typeof askAlislamiahGemini === "function"){
+      const t = await askAlislamiahGemini(prompt);
+      if(t && t.length > 60) return t;
+    }
+  }catch(e){}
+  const topic = userText.replace(/اكتب|نص|مقال|تعبير|موضوع|عن/gi," ").trim() || "الموضوع";
+  return "مقدمة عن «" + topic + "»\n\nيُعد هذا الموضوع من المحاور المهمة. فيما يلي عرض منظم:\n\nأولاً: التعريف والأهمية\nتلخيص الفكرة وربطها بالواقع.\n\nثانياً: العناصر الرئيسية\n• نقطة أولى\n• نقطة ثانية\n• نقطة ثالثة\n\nثالثاً: أمثلة\nمثال عملي يوضح الفكرة.\n\nخاتمة\nخلاصة ودعوة للتفكير.\n\n(يمكنك التعديل مباشرة. مع Gemini يكون النص أغنى.)";
+}
+function exportDocToMidad(btn){
+  const root = btn.closest(".msg-wrap") || btn.parentElement;
+  const doc = root && root.querySelector(".gem-doc, .gem-slides, [contenteditable]");
+  const text = doc ? (doc.innerText || doc.textContent || "") : "";
+  try{ localStorage.setItem("midad_docs_import", text); localStorage.setItem("midad_docs_import_ts", Date.now().toString()); }catch(e){}
+  window.open("https://alislamiah.github.io/Midad-Docs/", "_blank");
+  alert("تم تجهيز النص لـ Midad-Docs.");
+}
+function copyDocText(btn){
+  const root = btn.closest(".msg-wrap") || (btn.parentElement && btn.parentElement.parentElement);
+  const doc = root && (root.querySelector(".gem-doc") || root.querySelector(".gem-slides") || root.querySelector(".message"));
+  const text = doc ? (doc.innerText || "") : "";
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){alert("تم النسخ");}).catch(function(){alert(text.slice(0,500));}); }
+  else alert(text.slice(0,800));
+}
+
+
 async function processMessage(text){triggerFullGlow();
   if(!text)text=userInput.value.trim();
   if(!text)return;
@@ -1167,12 +1356,55 @@ async function processMessage(text){triggerFullGlow();
     return;
   }
   
-  if(lower.includes("جدول")&&(lower.includes("دالة")||lower.includes("قيم")||text.match(/[0-9x+\-*/^=]/))){
-    const expr=text.replace(/جدول|دالة|قيم|لـ|ل|من|إلى/gi," ").trim()||"x*x";
+  // سيرة / عرض / نصوص — ديناميكي
+  if(/سيرة\s*ذاتية|\bcv\b|curriculum\s*vitae|اكتب\s*سيرة|أنشئ\s*سيرة/i.test(text)){
     appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
-    const tableHtml=buildMathTable(expr);
-    appendMessage("جدول رياضي جاهز. يمكنك تصديره إلى Midad-EBTB.","ai",true,"Math.js + Midad-EBTB",tableHtml,[{name:"Math.js",url:"https://mathjs.org"},{name:"Midad-EBTB",url:"https://alislamiah.github.io/Midad-EBTB/"}]);
+    appendMessage("سيرة ذاتية جاهزة — عدّل أي خانة مباشرة:","ai",true,"مولّد CV",buildCVHtml(text),[
+      {name:"Midad-Docs",url:"https://alislamiah.github.io/Midad-Docs/",icon:iconForSource("midad-docs")},{name:"Gemalot",url:null,icon:null}
+    ]);
     return;
+  }
+  if(/عرض\s*تقديمي|سلايدات|\bslides\b|presentation|شرائح/i.test(text)){
+    appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
+    appendMessage("عرض تقديمي قابل للتعديل:","ai",true,"مولّد عروض",buildPresentationHtml(text),[
+      {name:"Midad-Power-slides",url:"https://alislamiah.github.io/Midad-Power-slides/",icon:iconForSource("midad-power-slides")},{name:"Gemalot",url:null,icon:null}
+    ]);
+    return;
+  }
+  if(/^(اكتب|أنشئ|انشئ)\s+(نص|مقال|تعبير|فقرة|موضوع)/i.test(text.trim()) || /اكتب\s+لي\s+(نص|مقال|تعبير)/i.test(text)){
+    appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
+    appendMessage("جاري صياغة النص...","ai",false);
+    try{
+      const body = await generateLongText(text);
+      removeLoading("جاري صياغة");
+      const htmlT = '<div class="gem-doc" contenteditable="true" style="background:#fff;color:#111;border-radius:14px;padding:14px;direction:rtl;line-height:1.75;white-space:pre-wrap;font-size:13px">' + escapeHtml(body) + '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="export-midad" style="margin:0" onclick="exportDocToMidad(this)">فتح في Midad-Docs</button>'
+        + '<button type="button" class="export-midad" style="margin:0;background:#374151;color:#fff" onclick="copyDocText(this)">نسخ</button></div>';
+      appendMessage("النص جاهز — عدّله مباشرة:","ai",true,"مولّد نصوص",htmlT,[
+        {name:"Midad-Docs",url:"https://alislamiah.github.io/Midad-Docs/",icon:iconForSource("midad-docs")}
+      ]);
+    }catch(e){ removeLoading("جاري صياغة"); appendMessage("تعذر إنشاء النص حالياً.","ai",true,"خطأ"); }
+    return;
+  }
+
+
+  // جداول: مواعيد / بيانات المستخدم / رياضي عند التصريح فقط
+  if(lower.includes("جدول") || /قطار|محطة|موعد|ميعاد/.test(lower)){
+    const parsed = parseUserTableRequest(text);
+    if(parsed){
+      appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
+      const tableHtml = buildEditableTable(parsed.headers, parsed.rows);
+      const msg = parsed.kind==="math"
+        ? "جدول رياضي جاهز. يمكنك التعديل وإضافة صفوف/أعمدة ثم التصدير إلى Midad-EBTB."
+        : parsed.kind==="schedule"
+        ? "تم إنشاء جدول المواعيد حسب طلبك. يمكنك التعديل المباشر على الخانات وإضافة صفوف أو أعمدة."
+        : "جدول جاهز للتعديل. أضف صفوفاً أو أعمدة حسب حاجتك.";
+      const srcs = parsed.kind==="math"
+        ? [{name:"Math.js",url:"https://mathjs.org",icon:iconForSource("math.js")},{name:"Midad-EBTB",url:"https://alislamiah.github.io/Midad-EBTB/",icon:iconForSource("midad-ebtb")}]
+        : [{name:"Gemalot Tables",url:null,icon:null},{name:"Midad-EBTB",url:"https://alislamiah.github.io/Midad-EBTB/",icon:iconForSource("midad-ebtb")}];
+      appendMessage(msg,"ai",true, parsed.kind==="math"?"Math.js + Midad-EBTB":"جدول تفاعلي", tableHtml, srcs);
+      return;
+    }
   }
 
   if(lower.includes("حل")||text.match(/[0-9x+\-*/^=]/)){
@@ -1225,16 +1457,19 @@ async function processMessage(text){triggerFullGlow();
       }
     }catch(e){ window.__lastAlislamiahSources = []; }
 
-    if(!result&&(currentModel==="pro"||currentModel==="pro_plus"||currentModel==="pro_gold"||currentModel==="pro_extra"||currentModel==="pro_ultra")){
-      try{
-        let prompt=text;
-        if(currentModel==="pro_ultra"&&isUltra()){
-          const mem=ultraMemory();
-          if(mem.length)prompt="ذاكرتك عن هذا المستخدم من محادثات سابقة:\n"+mem.map(m=>"- "+m).join("\n")+"\n\nسؤاله الآن: "+text;
-        }
-        result=await askAlislamiahGemini(prompt);
-        resultSource="Gemini";
-      }catch(e){}
+    if(!result){
+      const canGemini = ["pro","pro_plus","pro_gold","pro_extra","pro_ultra","alislamiah"].includes(currentModel) || (typeof GEMINI_API_KEY==="string" && GEMINI_API_KEY.length>8);
+      if(canGemini){
+        try{
+          let prompt=text;
+          if(currentModel==="pro_ultra"&&isUltra()){
+            const mem=ultraMemory();
+            if(mem.length) prompt="سياق مختصر من محادثات سابقة (لا تكرره حرفياً):\n"+mem.slice(-3).map(m=>"- "+m).join("\n")+"\n\nالسؤال الحالي: "+text;
+          }
+          result=await askAlislamiahGemini(prompt);
+          resultSource="Gemini";
+        }catch(e){}
+      }
     }
   }catch(e){}
   removeLoading(t.searching);
