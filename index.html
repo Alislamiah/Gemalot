@@ -877,6 +877,7 @@ const _origAsk=window.askAlislamiahGemini;
 const _origMem=window.ultraMemory;
 function keywords(q){const stop="في من إلى على أن إن ما لا لم لن هو هي كان يكون هذا هذه ذلك التي الذي مع عن عند بعد قبل بين غير كل أي كيف لماذا متى أين هل قد لقد ثم أو و يا".split(" ");return q.replace(/[؟?.,،:؛!()«»"]/g," ").split(/\s+/).filter(w=>w.length>2&&!stop.includes(w)).slice(0,8).join(" ")||q.slice(0,80);}
 async function J(u){const r=await safeFetch(u);if(!r)return null;try{return await r.json();}catch(e){return null;}}
+async function siteText(url,k){const r=await safeFetch(url);if(!r)return null;const h=await r.text();const t=h.replace(/<script[\s\S]*?<\/script>/g," ").replace(/<style[\s\S]*?<\/style>/g," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();const kw=(k||"").split(/\s+/).filter(w=>w.length>2);let best=0,score=-1;for(let i=0;i<t.length;i+=200){const seg=t.slice(i,i+600);const sc=kw.reduce((a,w)=>a+(seg.includes(w)?1:0),0);if(sc>score){score=sc;best=i;}}return t.slice(best,best+700)||null;}
 const S=[
 ["Wikipedia عربي",async k=>{const r=await searchWikipediaLang(k,"ar");return r?r.text:null;}],
 ["Wikipedia English",async k=>{const r=await searchWikipediaLang(k,"en");return r?r.text:null;}],
@@ -897,7 +898,18 @@ const S=[
 ["REST Countries",async k=>{const d=await J(`https://restcountries.com/v3.1/name/${encodeURIComponent(k)}`);const r=Array.isArray(d)?d[0]:null;return r?r.name.common+" — العاصمة: "+(r.capital?.[0]||"")+"، السكان: "+r.population:null;}],
 ["OpenStreetMap",async k=>{const d=await J(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(k)}&format=json&limit=3`);return d?.[0]?.display_name||null;}],
 ["Wiktionary",async k=>{const d=await J(`https://ar.wiktionary.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(k)}&format=json&origin=*&srlimit=3`);const r=d?.query?.search?.[0];return r?r.title+" — "+r.snippet.replace(/<[^>]+>/g,""):null;}],
-["القرآن الكريم",async k=>{const d=await J(`https://api.alquran.cloud/v1/search/${encodeURIComponent(k.split(" ")[0])}/all/ar`);const m=d?.data?.matches?.[0];return m?m.text+" ("+m.surah.name+" "+m.numberInSurah+")":null;}]
+["القرآن الكريم",async k=>{const d=await J(`https://api.alquran.cloud/v1/search/${encodeURIComponent(k.split(" ")[0])}/all/ar`);const m=d?.data?.matches?.[0];return m?m.text+" ("+m.surah.name+" "+m.numberInSurah+")":null;}],
+["Alislamiah465",async k=>siteText("https://alislamiah.github.io/Alislamiah465/",k)],
+["Alislamiah For Developers",async k=>siteText("https://alislamiah.github.io/Alislamiah-For-Devleoppers/",k)],
+["Midad-Docs",async k=>siteText("https://alislamiah.github.io/Midad-Docs",k)],
+["Midad-EBTB",async k=>siteText("https://alislamiah.github.io/Midad-EBTB/",k)],
+["Midad-Power-slides",async k=>siteText("https://alislamiah.github.io/Midad-Power-slides/",k)],
+["Alislamiah-Sales",async k=>siteText("https://alislamiah.github.io/Alislamiah-Sales",k)],
+["Alislamiah-AI",async k=>siteText("https://alislamiah.github.io/Alislamiah-AI/",k)],
+["Gemalot",async k=>siteText("https://alislamiah.github.io/Gemalot/",k)],
+["Open-Meteo طقس",async k=>{const d=await J(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(k)}&count=1&language=ar`);const r=d?.results?.[0];if(!r)return null;const w=await J(`https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}&current=temperature_2m,wind_speed_10m`);return r.name+" — الحرارة: "+w?.current?.temperature_2m+"°";}],
+["أسعار العملات",async k=>{const d=await J("https://open.er-api.com/v6/latest/USD");return d?.rates?"1 دولار = "+d.rates.DZD+" دينار جزائري، "+d.rates.EUR+" يورو":null;}],
+["NASA",async k=>{const d=await J(`https://images-api.nasa.gov/search?q=${encodeURIComponent(k)}&media_type=image`);const r=d?.collection?.items?.[0]?.data?.[0];return r?r.title+" — "+(r.description||"").slice(0,300):null;}]
 ];
 const _origMulti=window.fetchGemalotMultiSource;
 window.fetchGemalotMultiSource=async function(q){if(typeof getCurrentModel==="function"&&getCurrentModel()==="pro_ultra"&&isUltra())return null;return _origMulti(q);};
