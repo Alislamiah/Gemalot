@@ -223,9 +223,76 @@ async function geminiCall(body,models){
   throw lastError||new Error("تعذر الاتصال بـ Gemini");
 }
 async function askAlislamiahGemini(userText){
-  const systemPrompt = "أنت Gemalot، مساعد ذكي من شبكة Alislamiah. أجب بدقة ووضوح وبنفس لغة المستخدم. قواعد إلزامية: (1) لا تختلق حقائق أو أرقاماً أو أسماء. (2) إذا لم تكن متأكداً صرّح بذلك واقترح ما يمكن التحقق منه. (3) أجب مباشرة على طلب المستخدم دون حشو. (4) للأسئلة الشرعية الثابتة اعتمد المعرفة المعتمدة من الكتاب والسنة. (5) للمسائل العملية قدّم خطوات مرتبة. (6) لا تكتب قائمة مصادر داخل النص. (7) إن طلب جدولاً أو سيرة أو عرضاً فالتزم بالبنية المطلوبة.";
+  const systemPrompt = "أنت Gemalot، مساعد ذكي من شبكة Alislamiah. أجب بدقة ووضوح وبنفس لغة المستخدم. قواعد إلزامية: (1) لا تختلق حقائق أو أرقاماً أو أسماء. (2) إذا لم تكن متأكداً صرّح بذلك. (3) أجب مباشرة على طلب المستخدم دون حشو ودون نسخ مقال عام. (4) للأسئلة الشرعية الثابتة اعتمد المعرفة المعتمدة. (5) للمسائل العملية قدّم خطوات مرتبة. (6) لا تكتب قائمة مصادر داخل النص.";
   return geminiCall({contents:[{role:"user",parts:[{text:systemPrompt+"\n\nسؤال المستخدم: "+userText}]}],generationConfig:{temperature:0.35,maxOutputTokens:2048}},GEMINI_MODELS);
 }
+
+/* إعادة صياغة الاستعلام ليطابق نية السؤال (قيمة سوقية، عدد، تعريف...) */
+function rewriteSearchQuery(q){
+  const t = (q||"").trim();
+  const lower = t.toLowerCase();
+  // قيمة سوقية / رسملة
+  if(/قيم(ة|ه)\s*سوق|market\s*cap|رسملة|القيمة السوقية|كم تبلغ قيمة/i.test(t)){
+    const company = t.replace(/كم\s*تبلغ|ما\s*هي|ماهي|قيمة|القيمة|السوقية|السوقيه|market\s*cap|رسملة|لـ|ل|عن|شركة/gi," ").replace(/\s+/g," ").trim();
+    return (company || t) + " market capitalization";
+  }
+  if(/سعر\s*سهم|stock\s*price/i.test(t)){
+    const company = t.replace(/سعر|سهم|الحالي|اليوم|stock|price/gi," ").replace(/\s+/g," ").trim();
+    return (company || t) + " stock price";
+  }
+  if(/عدد\s*سكان|كم\s*عدد\s*سكان/i.test(t)){
+    const place = t.replace(/عدد|سكان|كم|يبلغ|مدينة|دولة/gi," ").replace(/\s+/g," ").trim();
+    return "سكان " + (place || t);
+  }
+  if(/عاصمة/i.test(t)){
+    const place = t.replace(/ما\s*هي|ماهي|عاصمة|العاصمة/gi," ").replace(/\s+/g," ").trim();
+    return "عاصمة " + (place || t);
+  }
+  return t;
+}
+
+/* هل النص يبدو إجابة مباشرة على السؤال أم مقالاً عاماً؟ */
+function looksLikeDirectAnswer(question, text){
+  if(!text || text.length < 20) return false;
+  const q = (question||"").toLowerCase();
+  // سؤال عن القيمة السوقية: المقتطف يجب أن يذكر market cap / رسملة / قيمة سوقية صراحة
+  if(/قيم(ة|ه)\s*سوق|market\s*cap|رسملة/i.test(q)){
+    if(/market\s*cap|رسملة|قيم(ة|ه)\s*سوق|trillion|تريليون/i.test(text)) return true;
+    return false;
+  }
+  if(/سعر\s*سهم|stock\s*price/i.test(q)){
+    if(/\$\s*\d|سعر\s*السهم|stock\s*price/i.test(text)) return true;
+    return false;
+  }
+  if(/كم\s*تبلغ|كم\s*عدد|نسبة/i.test(q)){
+    if(/\d/.test(text)) return true;
+    return false;
+  }
+  // مقال تعريفي عام لا يُعد إجابة لسؤال محدد
+  if(/^(من\s+هي|ما\s+هي|ماهي|what\s+is)/i.test(q.trim()) === false){
+    if(/شركة متعددة الجنسيات|تكتل تكنولوجي|يقع المقر الرئيسي/i.test(text) && text.length > 200)
+      return false;
+  }
+  return true;
+}
+
+/* الإجابة على السؤال انطلاقاً من المصادر — وليس لصق المصدر */
+async function answerFromSources(question, sourceText, sourceName){
+  const canGemini = (typeof GEMINI_API_KEY==="string" && GEMINI_API_KEY.length>8);
+  if(canGemini){
+    try{
+      const prompt = "أجب على سؤال المستخدم إجابة مباشرة ومحددة، مستنداً فقط إلى المقتطف التالي إن أمكن. إذا لم يحتوي المقتطف على إجابة السؤال (مثلاً طلب قيمة سوقية والمقتطف تعريف عام)، قل بوضوح أن المقتطف لا يكفي واذكر ماذا ينقص، ولا تختلق أرقاماً.\\n\\nالسؤال: "+question+"\\n\\nالمقتطف ("+(sourceName||"مصدر")+"):\\n"+(sourceText||"").slice(0,2500);
+      const ans = await askAlislamiahGemini(prompt);
+      if(ans && ans.length > 15) return ans;
+    }catch(e){}
+  }
+  // بدون Gemini: إن كان المقتطف يبدو إجابة مباشرة أعِده، وإلا رسالة صريحة
+  if(looksLikeDirectAnswer(question, sourceText)){
+    return sourceText;
+  }
+  return "لم أجد في المصادر المتاحة إجابة مباشرة على سؤالك: «"+question+"».\\n\\nما ظهر من المصادر هو نبذة عامة وليس الرقم/المعلومة المطلوبة تحديداً. جرّب إعادة صياغة أوضح (مثل: Microsoft market cap) أو فعّل Gemini لإجابة أدق من مصادر حية.\\n\\n— ملخص عام من المصدر:\\n"+(sourceText||"").slice(0,500);
+}
+
 async function analyzeImageWithGemini(base64DataUrl,userQuestion){
   const pure=(base64DataUrl.split(",")[1]||base64DataUrl);
   const mime=(base64DataUrl.match(/^data:([^;]+);/)||[])[1]||"image/jpeg";
@@ -1091,6 +1158,24 @@ async function searchUltraSources(q){
 async function searchAllSources(q, preferredLang){
   const domain = detectDomain(q);
   window.__lastDomain = domain;
+  // استعلامات مالية/قيمة سوقية بالإنجليزية أدق غالباً
+  if(/market\s*cap|stock\s*price|رسملة|قيم(ة|ه)\s*سوق/i.test(q)){
+    preferredLang = preferredLang || "en";
+  }
+
+  // مالية: DuckDuckGo Instant Answer أولاً
+  if(/market\s*cap|stock|قيم(ة|ه)\s*سوق|رسملة|سعر\s*سهم/i.test(q)){
+    try{
+      const r = await safeFetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1");
+      if(r){
+        const d = await r.json();
+        const abs = d.AbstractText || d.Answer || "";
+        if(abs && abs.length > 20){
+          return {text: abs, source: "DuckDuckGo", url: d.AbstractURL || ("https://duckduckgo.com/?q="+encodeURIComponent(q)), domainSources: DOMAIN_SOURCES.general};
+        }
+      }
+    }catch(e){}
+  }
 
   // إسلامي / قرآن: ويكيبيديا عربية أولاً + قاعدة محلية (تمت في localReplyFor)
   if(domain === "islamic"){
@@ -1436,11 +1521,22 @@ async function processMessage(text){triggerFullGlow();
   try{
     if(isCodingQuery){
       const multi=await fetchGemalotMultiSource(text);
-      if(multi){result=multi;resultSource="MDN + DuckDuckGo";}
+      if(multi){
+        result = await answerFromSources(text, multi, "MDN + DuckDuckGo");
+        resultSource="MDN + DuckDuckGo";
+      }
     }
     if(!result){
-      const found=await searchAllSources(text,replyLang);
-      if(found){result=found.text;resultSource=found.source;}
+      // ابحث باستعلام مُعاد صياغته حسب نية السؤال
+      const q1 = rewriteSearchQuery(text);
+      let found = await searchAllSources(q1, replyLang);
+      if(!found && q1 !== text) found = await searchAllSources(text, replyLang);
+      if(found && found.text){
+        // لا تلصق المصدر: حوّله إلى إجابة على السؤال
+        result = await answerFromSources(text, found.text, found.source);
+        resultSource = found.source || "مصادر";
+        if(found.url) window.__lastFoundUrl = found.url;
+      }
     }
         // مصادر شبكة الإسلامية — فقط للعرض كشعارات، ولا نلوّث نص الإجابة بمحتوى غير ذي صلة
     try{
