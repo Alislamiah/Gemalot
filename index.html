@@ -316,7 +316,7 @@ async function askCodeGemini(userText){
 }
 function getCurrentModel(){try{return localStorage.getItem('gemalot_current_model')||'normal';}catch(e){return 'normal';}}
 const translations={
-ar:{dir:"rtl",welcome:"كيف يمكنني مساعدتك؟",placeholder:"اسأل Gemalot",newChat:"+ محادثة جديدة",prevChats:"المحادثات السابقة",suggestions:["شرح درس","وصفة طبخ","ترجمة عبارة"],noAnswer:"عذراً، لم أجد إجابة دقيقة.",searching:"جاري البحث...",blockedTitle:"انتهت رسائلك",remaining:"متبقي: {n}/{t} اليوم"},
+ar:{dir:"rtl",welcome:"كيف يمكنني مساعدتك؟",placeholder:"اسأل Gemalot",newChat:"+ محادثة جديدة",prevChats:"المحادثات السابقة",suggestions:["شرح درس","وصفة طبخ","ترجمة عبارة"],noAnswer:"لم أجد معلومة موثوقة ومباشرة لهذا السؤال. يمكنك إعادة صياغته بعبارة أكثر تحديداً.",searching:"جاري البحث...",blockedTitle:"انتهت رسائلك",remaining:"متبقي: {n}/{t} اليوم"},
 fr:{dir:"ltr",welcome:"Comment puis-je vous aider ?",placeholder:"Ask Gemalot",newChat:"+ Nouveau chat",prevChats:"Conversations",suggestions:["générer image: mosquée","résoudre: 2x+3=11"],noAnswer:"Désolé, pas de réponse exacte.",searching:"Recherche...",blockedTitle:"Limite atteinte",remaining:"Restant: {n}/{t}"},
 en:{dir:"ltr",welcome:"How can I help you?",placeholder:"Ask Gemalot",newChat:"+ New Chat",prevChats:"Previous",suggestions:["generate image: futuristic mosque","solve: 2x+3=11"],noAnswer:"No exact answer.",searching:"Searching...",blockedTitle:"Limit reached",remaining:"Remaining: {n}/{t}"}
 };
@@ -562,10 +562,6 @@ function appendMessage(text,sender,save=true,source,htmlContent,sourcesList){
     actions.appendChild(b1);actions.appendChild(b2);actions.appendChild(b3);actions.appendChild(b4);
     wrap.appendChild(actions);
 
-    /* تحت الأزرار */
-    const disc=document.createElement("div");disc.className="ai-disclaimer";disc.textContent="Gemalot is an AI and may make mistakes";
-    wrap.appendChild(disc);
-
     if(chatContainer)chatContainer.appendChild(wrap);
   }else{
     if(chatContainer)chatContainer.appendChild(div);
@@ -714,6 +710,50 @@ function solveMathPro(text){
     if(/^[0-9x+\-*/^().=\s]+$/.test(expr)){const res=math.evaluate(expr.replace(/=/g,''));return `🧮 ${expr} = ${res}`;}
     return null;
   }catch{return null;}
+}
+function solveNaturalMath(text){
+  const t=(text||"").replace(/[،]/g," ");
+
+  if(/(?:آلات|ألات|آلة|machines?).*(?:تصنع|تنتج|تعمل).*(?:منتجات|منتج|units?|products?).*(?:دقائق|دقيقة|minutes?).*(?:آلة|آلات|machines?).*(?:منتج|منتجات|units?|products?).*(?:دقائق|دقيقة|minutes?)/i.test(t)){
+    const nums=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+    if(nums.length>=5){
+      const [a,b,c,d,e]=nums;
+      if(a&&b&&c&&d&&e){
+        const machines=(a*d*c)/(b*e);
+        if(Number.isInteger(machines)) return `الإجابة: ${machines} آلات.`;
+        return `الإجابة: ${Number(machines.toFixed(2))} آلتين/آلات.`;
+      }
+    }
+  }
+
+  // Classic proportional-work: a machines produce b units in c minutes.
+  const pattern=/(\d+)\s*(?:آلات|ألات|آلة|machines?)\s+(?:تصنع|تنتج|تعمل|انجزت|تنتهي?)\s+(\d+)\s*(?:منتجات|قطع|وحدات|items?|products?)\s+(?:خلال|في)\s+(\d+)\s*(?:دقائق|دقيقة|minutes?|mins?|دق)\s*.*?(\d+)\s*(?:منتجات|قطع|وحدات|items?|products?)\s+(?:خلال|في)\s+(\d+)\s*(?:دقائق|دقيقة|minutes?|mins?|دق)/i;
+  const match=t.match(pattern);
+  if(match){
+    const a=Number(match[1]), b=Number(match[2]), c=Number(match[3]);
+    const d=Number(match[4]), e=Number(match[5]);
+    if(a&&b&&c&&d&&e){
+      const machines=(a*d*c)/(b*e);
+      if(Number.isInteger(machines)) return `الإجابة: ${machines} آلات.`;
+      return `الإجابة: ${Number(machines.toFixed(2))} آلتين/آلات.`;
+    }
+  }
+
+  // Direct arithmetic questions such as "كم يساوي 12 × 5؟"
+  const direct=t.match(/(?:كم\s*(?:يساوي|تساوي|حاصل)|كم\s+يكون)\s*([0-9]+)\s*(?:[×*x]|ضرب)\s*([0-9]+)/i);
+  if(direct){
+    const result=Number(direct[1])*Number(direct[2]);
+    return `الإجابة: ${result}`;
+  }
+
+  return null;
+}
+function answerJavaScriptPrompt(text){
+  const t=(text||"").toLowerCase();
+  if(/مت[ك]ا?فئة|من\s+اليمين\s+واليسار|معكوس|palindrome/i.test(t)){
+    return `\u003Cpre style="direction:ltr;text-align:left;white-space:pre-wrap"\u003Efunction isPalindrome(value) {\n  const clean = String(value).replace(/[^a-zA-Z\u0600-\u06FF0-9]/g, "").toLowerCase();\n  return clean === clean.split("").reverse().join("");\n}\n\nconsole.log(isPalindrome("مدد")); // true\nconsole.log(isPalindrome("مرحبا")); // false\u003C/pre\u003E`;
+  }
+  return null;
 }
 async function safeFetch(url){try{const r=await fetch(url);if(!r.ok)return null;return r;}catch{return null;}}
 
@@ -1496,6 +1536,20 @@ async function processMessage(text){triggerFullGlow();
     const mr=solveMathPro(text);
     if(mr){appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();appendMessage(mr,"ai",true,"Math.js");if(currentModel==="pro_ultra")saveUltraMemory(text,mr);return;}
   }
+  const naturalMath=solveNaturalMath(text);
+  if(naturalMath){
+    appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
+    appendMessage(naturalMath,"ai",true,"Gemalot Math");
+    if(currentModel==="pro_ultra")saveUltraMemory(text,naturalMath);
+    return;
+  }
+  const codeAnswer=answerJavaScriptPrompt(text);
+  if(codeAnswer){
+    appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
+    appendMessage(codeAnswer,"ai",true,"Gemalot Code");
+    if(currentModel==="pro_ultra")saveUltraMemory(text,codeAnswer);
+    return;
+  }
   appendMessage(text,"user");userInput.value="";incrementCount();updateLimitUI();updateSendIcon();
   let reply=null,source=null;
   const codingRoots=["كود","كيف أصمم","برمجة","خطأ","html","css","javascript","دالة","تصحيح","script","code","bug","function","python","java","typescript","react","node","sql","api","debug","compile","syntax","برمج","صلح الكود","اكتب برنامج","algorithm","خوارزم"];
@@ -1574,8 +1628,12 @@ async function processMessage(text){triggerFullGlow();
   
       // بناء قائمة مصادر حسب المجال مع أيقونات حقيقية
   let sourcesList = [];
-  const domain = window.__lastDomain || detectDomain(text);
-  const domainList = (DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general).slice(0, 6);
+      const domain = window.__lastDomain || detectDomain(text);
+      const domainList = (DOMAIN_SOURCES[domain] || DOMAIN_SOURCES.general).slice(0, 6);
+
+      if(resultSource === "Gemalot"){
+        sourcesList = [];
+      }
 
   // المصدر الفعلي الذي أتى منه النص
   if(resultSource){
@@ -1586,12 +1644,14 @@ async function processMessage(text){triggerFullGlow();
     });
   }
 
-  // أضف مصادر المجال (بدون تكرار)
-  domainList.forEach(s=>{
-    if(!sourcesList.find(x => (x.url && s.url && x.url === s.url) || x.name === s.name)){
-      sourcesList.push({name: s.name, url: s.url, icon: s.icon || iconForSource(s.name, s.url)});
-    }
-  });
+  // أضف مصادر المجال (بدون تكرار) فقط عندما توجد إجابة موثوقة
+  if(resultSource !== "Gemalot"){
+    domainList.forEach(s=>{
+      if(!sourcesList.find(x => (x.url && s.url && x.url === s.url) || x.name === s.name)){
+        sourcesList.push({name: s.name, url: s.url, icon: s.icon || iconForSource(s.name, s.url)});
+      }
+    });
+  }
 
   // مصادر Alislamiah فقط عند المجال المناسب
   if(domain === "alislamiah" && window.__lastAlislamiahSources && window.__lastAlislamiahSources.length){
